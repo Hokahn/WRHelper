@@ -13,7 +13,6 @@ class HistoryActivity : ScreenActivity() {
                 content.heading(getString(R.string.round_n, g.round))
                 for (n in g.turnOrder) content.nationReport(this, g, n, orders = true)
             }
-            footer.button(getString(R.string.back)) { finish() }
         }
     }
 }

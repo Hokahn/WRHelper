@@ -43,13 +43,17 @@ Form: **Why** (reason), **Not chosen** (rejected options), **Where** (files), **
 
 - **D-24 English and German.** Every text is in `res/values` and `res/values-de`. German is written the Swiss way ("ss", never the sharp s). The app follows the language of the phone, the button "Language" switches (AppCompat per-app language, `res/xml/locales_config.xml`). Territory names and region codes stay as in the list. Marks such as `[oil]` must be in both files. German texts are longer: check new ones on a 360 dp wide screen. Tested on Android 16 only, Android 7 to 12 use the AppCompat backport and are **not tested**. **Replaced by D-27** for the list of languages, the rest still holds.
 - **D-25 Lint** (`lintDebug`) has no errors. The `PluralsCandidate` warnings left are on purpose: the number there is never 1 (unit points and stress thresholds are 2 or more, a nation has 3 orders or more, a civilian good costs 5) or the word does not change (lost, damaged, left, stress). Check again when you change one of these numbers. `Typos` is off for the German file because of the Swiss "ss".
-- **D-26 Open for the owner: the app icon** dates from version 1.0. Whether to replace it with an own drawing in the shapes and colours of D-01 is the owner's decision, so it was not changed.
+- **D-26 Open for the owner: the app icon** dates from version 1.0. Whether to replace it with an own drawing in the shapes and colours of D-01 is the owner's decision, so it was not changed. The owner then asked for an own logo modelled on the original. It is drawn as drafts first, the owner picks one.
 
 ## Seven languages (1.3)
 
 - **D-27 Spanish, French, Italian, Simplified Chinese and Japanese** next to English and German, at the owner's request. An AI wrote the texts, **no native speaker checked them**. Territory names and region codes stay English, as in the list. Not chosen: Traditional Chinese, a phone set to it shows English (checked with zh-TW on Android 16). Where: `res/values-*`, `res/xml/locales_config.xml`, the language picker in `MainActivity`.
 - **D-28 Rules for every translation.** Same `[name]` icon marks and `%` placeholders as English. `who_assigns`, `who_rolls`, `left_count`, `damaged_count` and `lost_count` carry no colon, the dice screen writes them after "label: ". French has a non-breaking space before `: ? ! ; »` and `%`, Spanish before `%`. Long words: buttons that share a row have 8 dp side padding (`ScreenActivity.button`), without it "Pronóstico", "Incursione" and "Probabilità" broke in the middle, and the Spanish keypad says "Sig.". Check new texts on a 360 dp wide screen. Check: `TranslationTest` (keys, marks, placeholders, colons). Spanish and Italian put a nation name after a colon, never after a preposition, because it would need an article there. The die colour words are lowercase in the throw result, except in German (`bool/lowercase_die_words`). The strings keep the capital because `hit_question` starts with it.
 - **D-29 The free dice table shows `ic_dice`**, a 12-sided die in outline. Why: the empty square before it looked like a checkbox.
+
+## Navigation (1.4)
+
+- **D-30 Back is "<" left of the title**, on every screen but the start screen, at the owner's request. It replaces the "Back" buttons at the bottom, and a footer with no button left is hidden. In a game it goes to the phase before (Morale, Production, Summary), else to the list of games (economy, planning, movement). Planning and movement never go back a phase on purpose: orders are not changed after they are shown. The back gesture of the phone is unchanged. Where: `ScreenActivity.back()` and `hasBack`.
 
 ## Verified facts
 

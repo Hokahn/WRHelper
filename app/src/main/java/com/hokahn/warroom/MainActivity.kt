@@ -6,6 +6,8 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
 
 class MainActivity : ScreenActivity() {
+    override val hasBack = false
+
     override fun onResume() {
         super.onResume()
         tvTitle.text = getString(R.string.app_name)

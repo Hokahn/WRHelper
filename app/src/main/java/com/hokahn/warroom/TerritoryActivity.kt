@@ -53,7 +53,6 @@ class TerritoryActivity : ScreenActivity() {
             row.minimumHeight = dp(48)
             row.setOnClickListener { actions(t) }
         }
-        footer.button(getString(R.string.back)) { finish() }
     }
 
     private fun actions(t: Territory) {
