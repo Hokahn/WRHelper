@@ -153,7 +153,7 @@ abstract class ScreenActivity : AppCompatActivity() {
         column(1f) {
             text { name }
             if (detail.isNotEmpty()) text(15) { detail }
-        }
+        }.setPadding(0, 0, dp(8), 0)
         lateinit var number: TextView
         fun round(sign: String, action: String, step: Int) = MaterialButton(context).also {
             it.text = sign
