@@ -111,5 +111,46 @@ class BattleTest {
         assertTrue(forced < rolls / 20)
     }
 
+    private fun forces(sea: Boolean = false) = BattleSetup().apply {
+        this.sea = sea
+        first = 1
+        port[1] = true
+        units[0][if (sea) SUB else INF_OFFENSIVE] = 3
+        units[0][BMR_STRATEGIC] = 2
+        units[1][if (sea) CR_ESCORT else ART_GROUND] = 4
+    }
+
+    @Test fun sharedCodeComesBack() {
+        val land = forces()
+        assertEquals("WR1;land;1;01;INF_OFFENSIVE:3,BMR_STRATEGIC:2;ART_GROUND:4", land.code())
+        val back = BattleSetup.parse("War Room battle\nTo open it: ...\n${land.code()}\nbye")!!
+        assertEquals(land.code(), back.code())
+        assertEquals(forces(sea = true).code(), BattleSetup.parse(forces(sea = true).code())!!.code())
+        assertEquals("counts stay in range", 30, BattleSetup.parse("WR1;land;0;00;INF_OFFENSIVE:999;")!!.units[0][INF_OFFENSIVE])
+    }
+
+    @Test fun brokenCodesAreRefused() {
+        val broken = listOf("", "hello", "WR1", "WR1;land;0;00", "WR1;air;0;00;;", "WR1;land;2;00;;", "WR1;land;0;0;;", "WR1;land;0;00;NOPE:1;",
+            "WR1;land;0;00;SUB:1;", "WR1;land;0;00;INF_OFFENSIVE;", "WR1;land;0;00;INF_OFFENSIVE:x;")
+        for (code in broken) assertNull(code, BattleSetup.parse(code))
+    }
+
+    @Test fun bestStancesAreNoWorseAndLeaveTheStrategicBombers() {
+        val setup = BattleSetup().apply {
+            units[0][INF_OFFENSIVE] = 4
+            units[0][BMR_STRATEGIC] = 2
+            units[1][INF_DEFENSIVE] = 6
+        }
+        val plan = bestStances(setup, 0, runs = 400)
+        assertEquals("the entered forces stay untouched", 4, setup.units[0][INF_OFFENSIVE])
+        assertEquals(2, plan.units[0][BMR_STRATEGIC])
+        assertEquals(4, (plan.units[0][INF_OFFENSIVE] ?: 0) + (plan.units[0][INF_DEFENSIVE] ?: 0))
+        assertEquals(setup.units[1], plan.units[1])
+        fun value(s: BattleSetup) = odds({ s.battle() }, 20_000, Random(3)).trade(0)
+        assertTrue(value(plan) >= value(setup) - .5)
+        // the search stops when the screen is gone
+        assertEquals(setup.code(), bestStances(setup, 0, cancelled = { true }).code())
+    }
+
     private fun abs(d: Double) = kotlin.math.abs(d)
 }

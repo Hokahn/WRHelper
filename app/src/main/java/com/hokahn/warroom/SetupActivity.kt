@@ -23,51 +23,51 @@ class SetupActivity : ScreenActivity() {
             nations.clear()
             nations += s.getStringArray("nations")!!.map { Nation.valueOf(it) }
         }
-        tvTitle.text = "New game"
+        tvTitle.text = getString(R.string.new_game)
         build {
-            content.heading("Name")
+            content.heading(getString(R.string.name))
             name = EditText(this).also {
                 it.setText(savedInstanceState?.getString("name").orEmpty())
-                it.hint = "Friday night"
-                it.contentDescription = "Name"
+                it.hint = getString(R.string.name_hint)
+                it.contentDescription = getString(R.string.name)
                 it.setSingleLine()
                 it.minHeight = dp(48)
                 it.filters = arrayOf(InputFilter.LengthFilter(40))
                 it.setTextColor(getColor(R.color.wr_text))
                 content.addView(it, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
             }
-            content.heading("Scenario")
-            val pick = content.line { button(scenario.label) {} }.getChildAt(0) as com.google.android.material.button.MaterialButton
+            content.heading(getString(R.string.scenario))
+            val pick = content.line { button(getString(scenario.label)) {} }.getChildAt(0) as com.google.android.material.button.MaterialButton
             pick.setOnClickListener {
-                choose("Scenario", Scenario.values().map { it.label }) { i ->
+                choose(getString(R.string.scenario), Scenario.values().map { getString(it.label) }) { i ->
                     scenario = Scenario.values()[i]
                     nations.clear()
                     nations += scenario.thresholds.keys
                     changed()
                 }
             }
-            onChange { pick.text = scenario.label }
-            content.heading("Nations on this phone")
+            onChange { pick.text = getString(scenario.label) }
+            content.heading(getString(R.string.nations_here))
             content.card {
                 for (n in Nation.values()) {
                     val row = line {
                         icon(n.icon)
-                        check(n.label, { n in nations }) { if (it) nations += n else nations -= n }
+                        check(getString(n.label), { n in nations }) { if (it) nations += n else nations -= n }
                     }
                     onChange { row.visibility = if (n in scenario.thresholds) android.view.View.VISIBLE else android.view.View.GONE }
                 }
             }
-            content.heading("Minutes for planning and for production, 0 for no timer")
-            content.line { number(R.drawable.ic_timer, "Minutes", 60, { minutes }) { minutes = it } }
-            footer.button("Create game", primary = true) { start() }
+            content.heading(getString(R.string.minutes_heading))
+            content.line { number(R.drawable.ic_timer, getString(R.string.minutes), 60, { minutes }) { minutes = it } }
+            footer.button(getString(R.string.create_game), primary = true) { start() }
         }
     }
 
     private fun start() {
-        if (nations.isEmpty()) return Toast.makeText(this, "Choose at least one nation", Toast.LENGTH_SHORT).show()
+        if (nations.isEmpty()) return Toast.makeText(this, R.string.choose_nation, Toast.LENGTH_SHORT).show()
         val game = GameState(GameData.newId(), name.text.toString().trim().ifEmpty { "War Room" }, scenario, minutes, nations.sorted())
         GameData.activate(this, game)
-        if (!GameData.save(this)) return Toast.makeText(this, "The game could not be saved. Check the free storage.", Toast.LENGTH_LONG).show()
+        if (!GameData.save(this)) return Toast.makeText(this, R.string.save_failed, Toast.LENGTH_LONG).show()
         startActivity(Intent(this, game.phase.screen))
         finish()
     }

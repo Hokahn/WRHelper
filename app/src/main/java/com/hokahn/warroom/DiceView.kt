@@ -22,7 +22,7 @@ class DiceView(context: Context, private val table: DiceTable, private val canTh
     var waiting = false
 
     init {
-        contentDescription = "Dice table. Drag and let go to throw."
+        contentDescription = context.getString(R.string.dice_table)
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
