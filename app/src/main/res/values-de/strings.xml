@@ -336,4 +336,5 @@
         <item quantity="one">%1$s, %2$d Würfel werfen</item>
         <item quantity="other">%1$s, %2$d Würfel werfen</item>
     </plurals>
+    <bool name="lowercase_die_words">false</bool>
 </resources>
