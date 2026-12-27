@@ -1,7 +1,7 @@
 """The launcher icon (docs/DECISIONS.md D-31). Run it from anywhere: python tools/logo.py
 
-One list of shapes becomes drawable/ic_launcher_foreground.xml (Android 8 and newer) and the
-mipmap-*/ic_launcher(_round).webp files (Android 7). Needs Pillow, and Chrome or Edge to draw
+One list of shapes becomes drawable/ic_launcher_foreground.xml (Android 8 and newer), the
+mipmap-*/ic_launcher(_round).webp files (Android 7) and ic_launcher-playstore.png. Needs Pillow, and Chrome or Edge to draw
 the bitmaps: set the environment variable CHROME if the program is somewhere else.
 """
 import io, math, os, pathlib, shutil, subprocess, tempfile
@@ -184,4 +184,5 @@ if __name__ == "__main__":
     for density, size in (("mdpi", 48), ("hdpi", 72), ("xhdpi", 96), ("xxhdpi", 144), ("xxxhdpi", 192)):
         bitmap(art, size, 40, 5).save(os.path.join(RES, f"mipmap-{density}", "ic_launcher.webp"), lossless=True)
         bitmap(art, size, 44, 22).save(os.path.join(RES, f"mipmap-{density}", "ic_launcher_round.webp"), lossless=True)
+    art.resize((512, 512), Image.LANCZOS).save(os.path.join(RES, "..", "ic_launcher-playstore.png"))   # full square, the store rounds it
     print("icon written")
