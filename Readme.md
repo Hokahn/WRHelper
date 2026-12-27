@@ -1,6 +1,6 @@
 # War Room Companion App for Android (unofficial helper for War Room, 2nd Edition)
 
-This Android app replaces the paper planning pads of the board game War Room (2nd Edition). You plan movement orders on the phone, keep track of the territories and the income, calculate the build costs in Oil, Iron and OSR, run a phase timer, fight out battles and raids with their chances and with dice, and review past rounds. The app speaks English and German. The app applies the special rules of each nation and scenario for you. It's a fan project, free, and works offline.
+This Android app replaces the paper planning pads of the board game War Room (2nd Edition). You plan movement orders on the phone, keep track of the territories and the income, calculate the build costs in Oil, Iron and OSR, run a phase timer, fight out battles and raids with their chances and with dice, and review past rounds. The app speaks English, German, Spanish, French, Italian, Chinese and Japanese. The app applies the special rules of each nation and scenario for you. It's a fan project, free, and works offline.
 
 <table>
   <tr>
@@ -43,7 +43,7 @@ The [3-minute demo video](https://youtu.be/uJH_s1w5L-E) shows version 1.0.
 | Dice table | Throw the 12-sided combat dice with your finger. Fight a whole battle batch by batch, or roll a few dice. |
 | Production calculator | The app calculates build costs in Oil, Iron and OSR, also without a game. It blocks illegal builds, for example units with oil costs for China. |
 | Game management | A phase timer (0 to 60 minutes) and a history of past rounds. |
-| Languages | English and German. The app follows your phone, or you pick with the Language button. |
+| Languages | English, German, Spanish, French, Italian, Simplified Chinese and Japanese. The app follows your phone, or you pick with the Language button. Territory names stay in English. |
 | Standalone calculator | A separate tool for quick resource calculations. |
 
 ## How a game works with the app
@@ -62,7 +62,7 @@ The [3-minute demo video](https://youtu.be/uJH_s1w5L-E) shows version 1.0.
 2. Open the file on your Android device (Android 7.0 or newer).
 3. If Android asks, allow the installation of apps from unknown sources.
 
-**Coming from version 1.1:** install the new file over the old app. Your games stay. A game that already runs keeps the income you typed. Tick "Income from the territory list" to use the list.
+**Coming from version 1.1 or 1.2:** install the new file over the old app. Your games stay. A game that started in 1.1 keeps the income you typed. Tick "Income from the territory list" to use the list.
 
 **Coming from version 1.0:** uninstall it first. Version 1.1 and later use a new signing key, so Android cannot update 1.0. Games saved in 1.0 are lost when you uninstall it.
 
@@ -79,6 +79,10 @@ No. The project has no connection to Nightingale Games. See the disclaimer below
 ### Does it need an account, internet access or permissions?
 
 No. The app declares no Android permissions and contains no ads or analytics code.
+
+### Are the translations correct?
+
+No native speaker has checked the Spanish, French, Italian, Chinese and Japanese texts yet. Please report wrong words.
 
 ### Is it on the Google Play Store?
 
