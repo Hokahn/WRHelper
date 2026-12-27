@@ -85,6 +85,8 @@ abstract class ScreenActivity : AppCompatActivity() {
         footer.removeAllViews()
         fill()
         footer.visibility = if (footer.childCount > 0) View.VISIBLE else View.GONE
+        // an empty second line would push the title above the "<" beside it
+        tvSubtitle.visibility = if (tvSubtitle.text.isEmpty()) View.GONE else View.VISIBLE
         changed()
     }
 
