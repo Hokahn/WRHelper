@@ -62,7 +62,7 @@ The [3-minute demo video](https://youtu.be/uJH_s1w5L-E) shows version 1.0.
 2. Open the file on your Android device (Android 7.0 or newer).
 3. If Android asks, allow the installation of apps from unknown sources.
 
-**Coming from version 1.1 or 1.2:** install the new file over the old app. Your games stay. A game that started in 1.1 keeps the income you typed. Tick "Income from the territory list" to use the list.
+**Coming from version 1.1 or later:** install the new file over the old app. Your games stay. A game that started in 1.1 keeps the income you typed. Tick "Income from the territory list" to use the list.
 
 **Coming from version 1.0:** uninstall it first. Version 1.1 and later use a new signing key, so Android cannot update 1.0. Games saved in 1.0 are lost when you uninstall it.
 
@@ -99,6 +99,8 @@ The repository holds the full Android Studio project. Open the folder in Android
 ```
 gradlew assembleRelease
 ```
+
+To work on the code, start with `docs/HANDOFF.md`.
 
 ## Disclaimer
 

@@ -3,6 +3,8 @@ package com.hokahn.warroom
 import android.widget.LinearLayout
 
 class ProductionActivity : GameActivity(Phase.PRODUCTION, secret = true) {
+    override fun back() = go(Phase.MORALE)
+
     override fun fill() {
         content.nationTabs(game.nations.keys, { nation }, ::pick)
         content.text(18, bold = true) { getString(nation.label) }.setPadding(0, dp(8), 0, 0)
@@ -11,7 +13,6 @@ class ProductionActivity : GameActivity(Phase.PRODUCTION, secret = true) {
         footer.orientation = LinearLayout.VERTICAL
         productionResult(footer, state)
         footer.line(4) {
-            button(getString(R.string.back)) { go(Phase.MORALE) }
             button(getString(R.string.finish_production), primary = true) { finishProduction(getString(R.string.not_finished)) }
         }
     }
