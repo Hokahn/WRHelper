@@ -4,109 +4,185 @@ import android.os.Bundle
 import android.widget.LinearLayout
 import java.util.Random
 
-/** The dice table: a whole battle batch by batch, or just some dice. */
+/** The dice table: a whole battle batch by batch, a raid, or just some dice. */
 class DiceActivity : ScreenActivity() {
+    /** What lies on one table. Free dice, battle and raid each have their own, so looking at one does not disturb the others. */
+    private class Tray {
+        val table = DiceTable(7.0, 5.0, Random())
+        var game: Any? = null // the battle or raid these dice belong to
+        var thrown = emptyList<DieColor>()
+        var waiting = false
+    }
+
     companion object {
-        /** The running battle, or null for free throwing. Both survive turning the phone. */
+        /** The last battle and the last raid. Both survive turning the phone and throwing free dice. */
         var battle: Battle? = null
-        private val table = DiceTable(7.0, 5.0, Random())
-        private var forBattle: Any? = Unit
+        var raid: Raid? = null
+        private val freeTray = Tray()
+        private val battleTray = Tray()
+        private val raidTray = Tray()
         private var count = 3
-        private var thrown = emptyList<DieColor>()
-        private var waiting = false
     }
 
     private lateinit var view: DiceView
 
+    /** "free", "raid", or nothing for the battle. */
+    private val mode get() = intent.getStringExtra("mode")
+    private val fight get() = if (mode == null) battle else null
+    private val bombing get() = if (mode == "raid") raid else null
+    private val tray get() = if (fight != null) battleTray else if (bombing != null) raidTray else freeTray
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        if (savedInstanceState == null && intent.getBooleanExtra("free", false)) battle = null
-        val b = battle
-        if (forBattle !== b) {
-            forBattle = b
-            thrown = emptyList()
-            waiting = false
-            prepare()
+        val game: Any = fight ?: bombing ?: Unit
+        if (tray.game !== game) {
+            tray.game = game
+            tray.thrown = emptyList()
+            tray.waiting = false
+            tray.table.setCount(needed())
         }
-        tvTitle.text = if (b == null) "Dice" else "Battle"
+        prepare()
+        val r = bombing
+        tvTitle.text = getString(
+            when {
+                fight != null -> R.string.battle
+                r == null -> R.string.dice
+                r.setup.convoy -> R.string.convoy_title
+                else -> R.string.bombing_title
+            }
+        )
         show()
     }
 
+    private fun needed() = fight?.let { it.turn?.dice ?: 0 } ?: bombing?.next ?: count
+
     /** Puts as many dice on the table as the next throw needs. */
     private fun prepare() {
-        val n = battle?.let { it.turn?.dice ?: 0 } ?: count
-        if (table.dice.size != n) table.setCount(n)
+        val n = needed()
+        if (tray.table.dice.size != n) tray.table.setCount(n)
     }
 
     override fun onPause() {
         super.onPause()
-        if (::view.isInitialized) waiting = view.waiting
+        if (::view.isInitialized) tray.waiting = view.waiting
     }
 
     /** Also sets out the right number of dice, so a throw by finger never uses those of the batch before. */
     private fun canThrow(): Boolean {
-        val ok = battle?.let { it.turn != null && it.options.isEmpty() } ?: true
+        val ok = fight?.let { it.turn != null && it.options.isEmpty() } ?: bombing?.let { it.next > 0 } ?: true
         if (ok) prepare()
         return ok
     }
 
     private fun read() {
-        thrown = table.dice.map { it.color }
-        battle?.roll(thrown)
+        tray.thrown = tray.table.dice.map { it.color }
+        fight?.roll(tray.thrown)
+        bombing?.roll(tray.thrown)
         show()
     }
 
-    private fun summary(colors: List<DieColor>) = DieColor.values().map { c -> c to colors.count { it == c } }.filter { it.second > 0 }.joinToString(", ") { "${it.second} ${it.first.label}" }
+    private fun summary(colors: List<DieColor>) =
+        DieColor.values().map { c -> c to colors.count { it == c } }.filter { it.second > 0 }.joinToString(", ") { "${it.second} ${getString(it.first.label)}" }
 
     private fun show(): Unit = build {
-        val b = battle
+        val b = fight
+        val r = bombing
         val status = content.column { }
-        view = DiceView(this@DiceActivity, table, ::canThrow, thrown = {
-            thrown = emptyList()
+        view = DiceView(this@DiceActivity, tray.table, ::canThrow, thrown = {
+            tray.thrown = emptyList()
             status.removeAllViews()
-            status.text(18, bold = true) { "Rolling" }
+            status.text(18, bold = true) { getString(R.string.rolling) }
         }, settled = ::read)
-        view.waiting = waiting || table.rolling
-        waiting = false // handed to the view, or a later rebuild would read the same throw again
+        view.waiting = tray.waiting || tray.table.rolling
+        tray.waiting = false // handed to the view, or a later rebuild would read the same throw again
         content.addView(view, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(if (landscape) 180 else 300)).apply { topMargin = dp(8); bottomMargin = dp(8) })
 
-        if (b == null) {
-            status.stepper(R.drawable.ic_open, "Dice", max = 10, get = { count }) { if (!view.waiting) { count = maxOf(1, it); prepare(); thrown = emptyList(); view.invalidate() } }
-            content.text(18, bold = true) { if (thrown.isEmpty()) "Drag on the table or press the button" else summary(thrown) }
-            footer.button("Back") { finish() }
-            footer.button("Roll", primary = true) { view.throwDice() }
-            return@build
+        when {
+            b != null -> battleBelow(b, status)
+            r != null -> raidBelow(r, status)
+            else -> freeBelow(status)
         }
+    }
 
+    private fun freeBelow(status: LinearLayout) {
+        status.stepper(R.drawable.ic_open, getString(R.string.dice), max = 10, get = { count }) {
+            if (!view.waiting) { count = maxOf(1, it); prepare(); tray.thrown = emptyList(); view.invalidate() }
+        }
+        content.text(18, bold = true) { if (tray.thrown.isEmpty()) getString(R.string.drag_hint) else summary(tray.thrown) }
+        footer.button(getString(R.string.back)) { finish() }
+        footer.button(getString(R.string.roll), primary = true) { view.throwDice() }
+    }
+
+    private fun raidBelow(r: Raid, status: LinearLayout) {
+        val s = r.setup
+        status.text(18, bold = true) {
+            when {
+                r.next == 0 -> getString(R.string.raid_over)
+                s.convoy -> "${getString(R.string.dice)}: ${r.thrown.size} / ${s.dice}"
+                else -> getString(R.string.bomber_of, r.thrown.size / 4 + 1, s.units)
+            }
+        }
+        if (tray.thrown.isNotEmpty()) content.text { getString(R.string.thrown, summary(tray.thrown)) }
+        content.card {
+            val damage = r.damage()
+            if (damage.none) text { getString(R.string.no_damage) }
+            if (damage.lost.total > 0) text(18, bold = true) { getString(R.string.lost_resources, damage.lost.parts) }
+            if (damage.destroyed.isNotEmpty()) {
+                heading(getString(R.string.destroyed))
+                for ((color, n) in damage.destroyed) text { getString(R.string.label_value, getString(CONSTRUCTION.getValue(color).second), "$n") }
+            }
+            if (damage.bombs > 0) text { getString(R.string.bomb_tokens, damage.bombs) }
+        }
+        footer.button(getString(R.string.back)) { finish() }
+        if (r.next > 0) footer.button(getString(R.string.roll_n, r.next), primary = true) { view.throwDice() }
+    }
+
+    private fun battleBelow(b: Battle, status: LinearLayout) {
         val turn = b.turn
         val die = b.die
         if (turn != null) status.text(18, bold = true) {
-            val who = if (die == null) "${SIDES[turn.side]} roll ${turn.dice} dice" else "${SIDES[turn.side]} assign hits"
-            "${if (b.stage == Battle.Stage.AIR) "Air battle" else "Surface battle"}: $who"
-        } else status.text(18, bold = true) { "Battle over" }
-        if (turn != null && b.stage == Battle.Stage.SURFACE && b.penalised == turn.side) status.text(14, color = R.color.wr_red) { "[warning] Fewer unit types: black and white miss" }
+            val who = if (die == null) getString(R.string.who_rolls, side(turn.side), turn.dice) else getString(R.string.who_assigns, side(turn.side))
+            getString(R.string.label_value, getString(if (b.stage == Battle.Stage.AIR) R.string.air_battle else R.string.surface_battle), who)
+        } else status.text(18, bold = true) { getString(R.string.battle_over) }
+        if (turn != null && b.stage == Battle.Stage.SURFACE && b.penalised == turn.side) status.text(14, color = R.color.wr_red) { getString(R.string.fewer_types) }
 
-        if (thrown.isNotEmpty()) content.text { "Thrown: ${summary(thrown)}" }
+        if (tray.thrown.isNotEmpty()) content.text { getString(R.string.thrown, summary(tray.thrown)) }
         if (die != null) content.card {
-            text(bold = true) { if (b.defenderChooses) "${SIDES[1 - turn!!.side]}: may an escort cruiser take the hit?" else "${die.label.replaceFirstChar { it.uppercase() }} hit. Which unit takes it?" }
+            text(bold = true) {
+                if (b.defenderChooses) getString(R.string.escort_question, side(1 - turn!!.side)) else getString(R.string.hit_question, getString(die.label))
+            }
             val best = b.suggestion()
             for (s in b.options) line {
-                button(s.title, primary = s == best) { b.choose(s); show() }.text = rich("[${s.unit.name.lowercase()}]  ${s.title}", 16)
+                button(stanceTitle(s), primary = s == best) { b.choose(s); show() }.text = rich("[${s.unit.name.lowercase()}]  ${stanceTitle(s)}", 16)
             }
-            line { button("Assign the rest as suggested") { while (b.options.isNotEmpty()) b.choose(b.suggestion()); show() } }
+            line { button(getString(R.string.assign_rest)) { while (b.options.isNotEmpty()) b.choose(b.suggestion()); show() } }
         }
         if (b.hits.isNotEmpty()) content.card {
-            for ((s, list) in b.hits.groupBy { it.stance }) text { "[${s.unit.name.lowercase()}] ${s.title}: ${list.size} hit" + (if (list.size > 1) "s" else "") + list.count { it.gone }.let { if (it > 0) ", $it lost" else "" } }
+            for ((s, list) in b.hits.groupBy { it.stance }) text {
+                val lost = list.count { it.gone }
+                "[${s.unit.name.lowercase()}] ${stanceTitle(s)}: " + resources.getQuantityString(R.plurals.hits, list.size, list.size) +
+                    if (lost > 0) ", " + getString(R.string.lost_count, lost) else ""
+            }
         }
-        else if (thrown.isNotEmpty() && die == null) content.text { "No hits" }
+        else if (tray.thrown.isNotEmpty() && die == null) content.text { getString(R.string.no_hits) }
         for (i in 0..1) content.card {
-            text(bold = true) { SIDES[i] }
+            text(bold = true) { side(i) }
             val f = b.forces[i]
-            for (s in Stance.values()) if (f.alive(s) + f.lost(s) > 0) text { "[${s.unit.name.lowercase()}] ${s.title}: ${f.alive(s)} left" + (if (f.damaged(s) > 0) ", ${f.damaged(s)} damaged" else "") + (if (f.lost(s) > 0) ", ${f.lost(s)} lost" else "") }
-            if (f.escaped > 0) text { "[ss] Submarines escaped: ${f.escaped}" }
-            if (turn == null && b.repairs(i) > 0) text(color = R.color.wr_muted) { "Repairs: 1 resource for each of ${b.repairs(i)} damaged units" }
+            for (s in Stance.values()) if (f.alive(s) + f.lost(s) > 0) text {
+                "[${s.unit.name.lowercase()}] ${stanceTitle(s)}: " + getString(R.string.left_count, f.alive(s)) +
+                    (if (f.damaged(s) > 0) ", " + getString(R.string.damaged_count, f.damaged(s)) else "") +
+                    (if (f.lost(s) > 0) ", " + getString(R.string.lost_count, f.lost(s)) else "")
+            }
+            if (f.escaped > 0) text { getString(R.string.subs_escaped, f.escaped) }
+            if (turn == null && b.repairs(i) > 0) text(color = R.color.wr_muted) { getString(R.string.repairs, b.repairs(i)) }
         }
-        footer.button("Back") { finish() }
-        if (turn != null && die == null) footer.button("Roll ${turn.dice} dice", primary = true) { view.throwDice() }
+        if (turn == null) for (i in 0..1) {
+            val bombers = b.forces[i].alive(Stance.BMR_STRATEGIC)
+            if (bombers > 0) content.line {
+                button(getString(R.string.label_value, side(i), getString(R.string.raid_with, bombers))) { BattleActivity.raidWith(bombers); finish() }
+            }
+        }
+        footer.button(getString(R.string.back)) { finish() }
+        if (turn != null && die == null) footer.button(getString(R.string.roll_n, turn.dice), primary = true) { view.throwDice() }
     }
 }

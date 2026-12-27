@@ -163,11 +163,11 @@ abstract class ScreenActivity : AppCompatActivity() {
             it.setOnClickListener { set((get() + step).coerceIn(0, max)); changed() }
             addView(it, LinearLayout.LayoutParams(dp(48), dp(48)))
         }
-        round("−", "Less", -1)
+        round("−", getString(R.string.less), -1)
         number = text(18, bold = true) { "${get()}" }
         number.gravity = Gravity.CENTER
         number.layoutParams = LinearLayout.LayoutParams(dp(40), WRAP_CONTENT)
-        round("+", "More", 1)
+        round("+", getString(R.string.more), 1)
     }
 
     /**
@@ -205,10 +205,12 @@ abstract class ScreenActivity : AppCompatActivity() {
         }
     }
 
-    fun LinearLayout.resources(what: String, get: () -> Res, set: (Res) -> Unit, oil: Boolean = true) = line {
-        if (oil) number(R.drawable.ic_oil, "$what oil", get = { get().oil }) { set(get().copy(oil = it)) }
-        number(R.drawable.ic_iron, "$what iron", get = { get().iron }) { set(get().copy(iron = it)) }
-        number(R.drawable.ic_osr, "$what OSR", get = { get().osr }) { set(get().copy(osr = it)) }
+    /** Three number fields. [what] names them for screen readers. */
+    fun LinearLayout.resources(what: Int, get: () -> Res, set: (Res) -> Unit, oil: Boolean = true) = line {
+        fun name(resource: Int) = getString(what) + " " + getString(resource)
+        if (oil) number(R.drawable.ic_oil, name(R.string.res_oil), get = { get().oil }) { set(get().copy(oil = it)) }
+        number(R.drawable.ic_iron, name(R.string.res_iron), get = { get().iron }) { set(get().copy(iron = it)) }
+        number(R.drawable.ic_osr, name(R.string.res_osr), get = { get().osr }) { set(get().copy(osr = it)) }
     }
 
     fun LinearLayout.check(label: String, get: () -> Boolean, set: (Boolean) -> Unit) = CheckBox(context).also { box ->
@@ -230,12 +232,12 @@ abstract class ScreenActivity : AppCompatActivity() {
             val head = line {
                 icon(n.icon, 40)
                 column(1f) {
-                    text(17, bold = true) { n.label }
+                    text(17, bold = true) { getString(n.label) }
                     text(15, color = R.color.wr_muted) { summary(n) }
                 }
             }
             val arrow = ImageView(context).also { it.setImageResource(R.drawable.ic_down); head.addView(it, LinearLayout.LayoutParams(dp(24), dp(24))) }
-            head.contentDescription = n.label
+            head.contentDescription = getString(n.label)
             head.minimumHeight = dp(52)
             body = column { setPadding(0, dp(4), 0, dp(4)); details(n) }
             body.visibility = View.GONE
@@ -256,7 +258,7 @@ abstract class ScreenActivity : AppCompatActivity() {
         for (n in nations) {
             val tab = ImageButton(context)
             tab.setImageResource(n.icon)
-            tab.contentDescription = n.label
+            tab.contentDescription = getString(n.label)
             tab.scaleType = ImageView.ScaleType.FIT_CENTER
             tab.setPadding(dp(5), dp(5), dp(5), dp(5))
             tab.setOnClickListener { choose(n) }
@@ -269,7 +271,7 @@ abstract class ScreenActivity : AppCompatActivity() {
     }
 
     fun ask(title: String, message: String, yes: String, action: () -> Unit) {
-        MaterialAlertDialogBuilder(this).setTitle(title).setMessage(rich(message, 16)).setPositiveButton(yes) { _, _ -> action() }.setNegativeButton("Cancel", null).show()
+        MaterialAlertDialogBuilder(this).setTitle(title).setMessage(rich(message, 16)).setPositiveButton(yes) { _, _ -> action() }.setNegativeButton(R.string.cancel, null).show()
     }
 
     fun choose(title: String, options: List<String>, action: (Int) -> Unit) {
@@ -279,7 +281,7 @@ abstract class ScreenActivity : AppCompatActivity() {
 
 private val MARK = Regex("""\[([a-z_]+)]|\*([^*]+)\*""")
 
-/** Turns "[oil]" into the drawable ic_oil and "*text*" into bold text. The word stays under the icon for screen readers. */
+/** Turns "[oil]" into the drawable ic_oil and "*text*" into bold text. A screen reader hears the word of the icon. */
 fun Context.rich(source: String, size: Int): CharSequence {
     val out = SpannableStringBuilder()
     var last = 0
@@ -288,10 +290,19 @@ fun Context.rich(source: String, size: Int): CharSequence {
         last = m.range.last + 1
         val start = out.length
         val name = m.groupValues[1]
-        out.append(name.ifEmpty { m.groupValues[2] })
-        val span = if (name.isEmpty()) StyleSpan(Typeface.BOLD) else {
+        val mark = ICONS[name]
+        if (name.isNotEmpty() && mark == null) {
+            out.append(m.value) // brackets in a name the player typed
+            continue
+        }
+        val span = if (mark == null) {
+            out.append(m.groupValues[2])
+            StyleSpan(Typeface.BOLD)
+        } else {
+            val (drawable, word) = mark
+            out.append(getString(word))
             val px = (size * 1.35f * resources.displayMetrics.scaledDensity).toInt()
-            val icon = getDrawable(ICONS.getValue(name))!!.apply { setBounds(0, 0, px, px) }
+            val icon = getDrawable(drawable)!!.apply { setBounds(0, 0, px, px) }
             ImageSpan(icon, if (Build.VERSION.SDK_INT >= 29) ImageSpan.ALIGN_CENTER else ImageSpan.ALIGN_BOTTOM)
         }
         out.setSpan(span, start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
@@ -299,15 +310,40 @@ fun Context.rich(source: String, size: Int): CharSequence {
     return out.append(source, last, source.length)
 }
 
-/** Every icon that may appear inside a text. Nations and units use their enum name in small letters. */
-private val ICONS: Map<String, Int> = mapOf(
-    "oil" to R.drawable.ic_oil, "iron" to R.drawable.ic_iron, "osr" to R.drawable.ic_osr, "goods" to R.drawable.ic_goods, "medal" to R.drawable.ic_medal,
-    "stress" to R.drawable.ic_stress, "to" to R.drawable.ic_to, "warning" to R.drawable.ic_warning, "done" to R.drawable.ic_done, "cancel" to R.drawable.ic_cancel, "open" to R.drawable.ic_open
-) + UnitType.values().associate { it.name.lowercase() to it.icon } + Area.values().associate { "area_" + it.name.lowercase() to it.icon } +
-    CommandType.values().associate { "cmd_" + it.name.lowercase() to it.icon } + Nation.values().associate { "nation_" + it.name.lowercase() to it.icon }
+/** Every icon that may appear inside a text, with its word. Nations and units use their enum name in small letters. */
+private val ICONS: Map<String, Pair<Int, Int>> by lazy {
+    mapOf(
+        "oil" to (R.drawable.ic_oil to R.string.res_oil), "iron" to (R.drawable.ic_iron to R.string.res_iron), "osr" to (R.drawable.ic_osr to R.string.res_osr),
+        "goods" to (R.drawable.ic_goods to R.string.word_goods), "medal" to (R.drawable.ic_medal to R.string.word_medals),
+        "stress" to (R.drawable.ic_stress to R.string.word_stress), "to" to (R.drawable.ic_to to R.string.word_to),
+        "warning" to (R.drawable.ic_warning to R.string.word_warning), "done" to (R.drawable.ic_done to R.string.word_done),
+        "cancel" to (R.drawable.ic_cancel to R.string.word_cancelled), "open" to (R.drawable.ic_open to R.string.word_open)
+    ) + UnitType.values().associate { it.name.lowercase() to (it.icon to it.label) } +
+        Area.values().associate { "area_" + it.name.lowercase() to (it.icon to it.label) } +
+        CommandType.values().associate { "cmd_" + it.name.lowercase() to (it.icon to it.label) } +
+        Nation.values().associate { "nation_" + it.name.lowercase() to (it.icon to it.label) }
+}
 
 val Res.rich get() = "$oil [oil]  $iron [iron]  $osr [osr]"
+
+/** Only the resources that are not zero. */
+val Res.parts get() = listOf(oil to "oil", iron to "iron", osr to "osr").filter { it.first > 0 }.joinToString("  ") { "${it.first} [${it.second}]" }
+
 val Order.rich get() = listOfNotNull(
     CommandType.of(command)?.let { "[cmd_${it.name.lowercase()}]" }, "*${command.ifEmpty { "?" }}*", "[to]",
     Area.of(region)?.let { "[area_${it.name.lowercase()}]" }, "*${region.ifEmpty { "?" }}*"
 ).joinToString(" ")
+
+fun Context.tradeText(t: Trade) = if (t == Trade.NONE) getString(R.string.trade_none) else "${t.give.parts} [to] ${t.get.parts}"
+
+/** "Infantry, offensive". */
+fun Context.stanceTitle(s: Stance) = if (s.label == 0) getString(s.unit.label) else getString(R.string.stance_title, getString(s.unit.label), getString(s.label))
+
+/** One decimal, written the way the language of the app writes numbers. */
+fun Context.oneDecimal(v: Double): String = String.format(resources.configuration.locales[0], "%.1f", v)
+
+fun Context.percent(p: Double) = when {
+    p > 0 && p < .005 -> getString(R.string.under_one)
+    p < 1 && p > .995 -> getString(R.string.over_99)
+    else -> getString(R.string.percent, Math.round(p * 100).toInt())
+}

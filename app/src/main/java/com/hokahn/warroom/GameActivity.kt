@@ -27,8 +27,8 @@ abstract class GameActivity(private val phase: Phase, private val secret: Boolea
         }
         nation = savedInstanceState?.getString("nation")?.let { Nation.valueOf(it) } ?: game.nations.keys.first()
         shownSide = savedInstanceState?.getString("side")?.toBooleanStrictOrNull()
-        tvTitle.text = phase.label
-        tvSubtitle.text = "${game.name}, round ${game.round}"
+        tvTitle.text = getString(phase.label)
+        tvSubtitle.text = getString(R.string.subtitle, game.name, game.round)
         btnMenu.visibility = View.VISIBLE
         btnMenu.setOnClickListener { menu() }
         show()
@@ -53,9 +53,9 @@ abstract class GameActivity(private val phase: Phase, private val secret: Boolea
         content.card {
             setPadding(dp(16), dp(32), dp(16), dp(16))
             icon(nation.icon, 96)
-            text(20, bold = true) { "Pass the phone to ${nation.label}" }
-            text(color = R.color.wr_muted) { "The other side should not see this screen." }.setPadding(0, dp(4), 0, dp(16))
-            line { button("Show ${nation.label}", primary = true) { shownSide = nation.allied; show() } }
+            text(20, bold = true) { getString(R.string.pass_phone, getString(nation.label)) }
+            text(color = R.color.wr_muted) { getString(R.string.other_side) }.setPadding(0, dp(4), 0, dp(16))
+            line { button(getString(R.string.show_named, getString(nation.label)), primary = true) { shownSide = nation.allied; show() } }
         }
     }
 
@@ -68,7 +68,7 @@ abstract class GameActivity(private val phase: Phase, private val secret: Boolea
     }
 
     protected fun save() {
-        if (!GameData.save(this)) Toast.makeText(this, "The game could not be saved. Check the free storage.", Toast.LENGTH_LONG).show()
+        if (!GameData.save(this)) Toast.makeText(this, R.string.save_failed, Toast.LENGTH_LONG).show()
     }
 
     /** Called when the timer reaches zero. */
@@ -134,13 +134,17 @@ abstract class GameActivity(private val phase: Phase, private val secret: Boolea
         outState.putString("side", shownSide.toString())
     }
 
-    private fun menu() = choose("Menu", listOf("Past rounds", "Production calculator", "Battle and chances", "Dice", "Exit game")) {
-        when (it) {
-            0 -> startActivity(Intent(this, HistoryActivity::class.java))
-            1 -> startActivity(Intent(this, CalculatorActivity::class.java))
-            2 -> startActivity(Intent(this, BattleActivity::class.java))
-            3 -> startActivity(Intent(this, DiceActivity::class.java).putExtra("free", true))
-            4 -> finish() // MainActivity is always below
+    private fun menu() {
+        val entries = listOf(R.string.territories, R.string.past_rounds, R.string.production_calculator, R.string.battle_and_chances, R.string.dice, R.string.exit_game)
+        choose(getString(R.string.menu), entries.map { getString(it) }) {
+            when (entries[it]) {
+                R.string.territories -> startActivity(Intent(this, TerritoryActivity::class.java).putExtra("nation", nation.name))
+                R.string.past_rounds -> startActivity(Intent(this, HistoryActivity::class.java))
+                R.string.production_calculator -> startActivity(Intent(this, CalculatorActivity::class.java))
+                R.string.battle_and_chances -> startActivity(Intent(this, BattleActivity::class.java))
+                R.string.dice -> startActivity(Intent(this, DiceActivity::class.java).putExtra("mode", "free"))
+                else -> finish() // MainActivity is always below
+            }
         }
     }
 }

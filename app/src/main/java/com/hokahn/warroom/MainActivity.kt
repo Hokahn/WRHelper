@@ -2,6 +2,8 @@ package com.hokahn.warroom
 
 import android.content.Intent
 import android.widget.LinearLayout
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.os.LocaleListCompat
 
 class MainActivity : ScreenActivity() {
     override fun onResume() {
@@ -10,24 +12,24 @@ class MainActivity : ScreenActivity() {
         tvSubtitle.text = getString(R.string.app_subtitle)
         val (games, broken) = GameData.list(this)
         build {
-            if (games.isEmpty()) content.card { text { "No games yet. Start your first one below." } }
-            if (broken > 0) content.card { text { "[warning] Saved games that this version cannot read: $broken" } }
+            if (games.isEmpty()) content.card { text { getString(R.string.no_games) } }
+            if (broken > 0) content.card { text { getString(R.string.broken_games, broken) } }
             for (g in games) content.card {
                 line {
                     val open = line(weight = 1f) {
                         column(1f) {
                             text(18, bold = true) { g.name }
-                            text(15, color = R.color.wr_muted) { "${g.scenario.label}, round ${g.round}, ${g.phase.label.lowercase()}" }
+                            text(15, color = R.color.wr_muted) { getString(R.string.game_line, getString(g.scenario.label), g.round, getString(g.phase.label)) }
                             text(20) { g.nations.keys.joinToString(" ") { "[nation_${it.name.lowercase()}]" } }
                         }
                     }
-                    open.contentDescription = "Open ${g.name}"
+                    open.contentDescription = getString(R.string.open_named, g.name)
                     open.setOnClickListener {
                         GameData.activate(this@MainActivity, g)
                         startActivity(Intent(this@MainActivity, g.phase.screen))
                     }
-                    iconButton(R.drawable.ic_delete, "Delete ${g.name}") {
-                        ask("Delete game", "\"${g.name}\" and its past rounds will be gone for good.", "Delete") {
+                    iconButton(R.drawable.ic_delete, getString(R.string.delete_named, g.name)) {
+                        ask(getString(R.string.delete_game), getString(R.string.delete_message, g.name), getString(R.string.delete)) {
                             GameData.delete(this@MainActivity, g.id)
                             onResume()
                         }
@@ -36,11 +38,22 @@ class MainActivity : ScreenActivity() {
             }
             footer.orientation = LinearLayout.VERTICAL
             footer.line {
-                button("Costs") { startActivity(Intent(this@MainActivity, CalculatorActivity::class.java)) }
-                button("Battle") { startActivity(Intent(this@MainActivity, BattleActivity::class.java)) }
-                button("Dice") { startActivity(Intent(this@MainActivity, DiceActivity::class.java).putExtra("free", true)) }
+                button(getString(R.string.costs)) { startActivity(Intent(this@MainActivity, CalculatorActivity::class.java)) }
+                button(getString(R.string.battle)) { startActivity(Intent(this@MainActivity, BattleActivity::class.java)) }
+                button(getString(R.string.dice)) { startActivity(Intent(this@MainActivity, DiceActivity::class.java).putExtra("mode", "free")) }
             }
-            footer.line { button("New game", primary = true) { startActivity(Intent(this@MainActivity, SetupActivity::class.java)) } }
+            footer.line {
+                button(getString(R.string.language), weight = 0f) { language() }
+                button(getString(R.string.new_game), primary = true) { startActivity(Intent(this@MainActivity, SetupActivity::class.java)) }
+            }
+        }
+    }
+
+    /** Some players want German, others the English words printed on the cards. */
+    private fun language() {
+        val tags = listOf("", "en", "de")
+        choose(getString(R.string.language), listOf(getString(R.string.language_system), "English", "Deutsch")) {
+            AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tags[it]))
         }
     }
 }

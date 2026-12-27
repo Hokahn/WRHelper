@@ -5,35 +5,36 @@ import android.widget.LinearLayout
 
 class ExecutionActivity : GameActivity(Phase.MOVEMENT) {
     override fun fill() {
-        content.text(15, color = R.color.wr_muted) { "Highest bid first, equal bids drawn. Tap a nation when its turn comes." }.setPadding(0, 0, 0, dp(8))
+        content.text(15, color = R.color.wr_muted) { getString(R.string.movement_hint) }.setPadding(0, 0, 0, dp(8))
         content.nationCards(game.turnOrder, ::summary) { n ->
             val s = game.state(n)
             line {
-                text(15, 1f, R.color.wr_muted) { "Place in turn order" }
-                iconButton(R.drawable.ic_up, "Move ${n.label} up") { move(n, -1) }
-                iconButton(R.drawable.ic_down, "Move ${n.label} down") { move(n, 1) }
+                text(15, 1f, R.color.wr_muted) { getString(R.string.turn_place) }
+                iconButton(R.drawable.ic_up, getString(R.string.move_up, getString(n.label))) { move(n, -1) }
+                iconButton(R.drawable.ic_down, getString(R.string.move_down, getString(n.label))) { move(n, 1) }
             }
             val used = s.orders.indices.filter { !s.orders[it].empty }
-            if (used.isEmpty()) text { "No orders" }
+            if (used.isEmpty()) text { getString(R.string.no_orders) }
             val hints = Rules.orderHints(n, s.orders)
             for (i in used) order(s, i, hints[i])
         }
-        footer.button("Morale", primary = true) {
+        footer.button(getString(R.string.phase_morale), primary = true) {
             val open = game.nations.values.sumOf { s -> s.orders.count { !it.empty && it.status == OrderStatus.OPEN } }
-            if (open == 0) go(Phase.MORALE) else ask("Go to morale", "Orders still open: $open", "Continue") { go(Phase.MORALE) }
+            if (open == 0) go(Phase.MORALE)
+            else ask(getString(R.string.go_to_morale), getString(R.string.open_orders, open), getString(R.string.continue_on)) { go(Phase.MORALE) }
         }
     }
 
-    private fun LinearLayout.order(s: NationState, i: Int, hint: String?) {
+    private fun LinearLayout.order(s: NationState, i: Int, hint: Int?) {
         val row = line {
             minimumHeight = dp(48)
-            text(18, 1f) { "${i + 1}.  ${s.orders[i].rich}" + (hint?.let { "\n[warning] $it" } ?: "") }
+            text(18, 1f) { "${i + 1}.  ${s.orders[i].rich}" + (hint?.let { "\n[warning] " + getString(it) } ?: "") }
             text(15) {
-                when (s.orders[i].status) {
-                    OrderStatus.OPEN -> "Open [open]"
-                    OrderStatus.DONE -> "Done [done]"
-                    OrderStatus.CANCELLED -> "Cancelled [cancel]"
-                }
+                getString(when (s.orders[i].status) {
+                    OrderStatus.OPEN -> R.string.status_open
+                    OrderStatus.DONE -> R.string.status_done
+                    OrderStatus.CANCELLED -> R.string.status_cancelled
+                })
             }
         }
         row.setOnClickListener {
@@ -47,7 +48,7 @@ class ExecutionActivity : GameActivity(Phase.MOVEMENT) {
     private fun summary(n: Nation): String {
         val s = game.state(n)
         val orders = s.orders.filter { !it.empty }
-        return "${game.turnOrder.indexOf(n) + 1}. turn, bid ${s.bid} [oil], ${orders.count { it.status != OrderStatus.OPEN }} of ${orders.size} orders resolved"
+        return getString(R.string.turn_summary, game.turnOrder.indexOf(n) + 1, s.bid, orders.count { it.status != OrderStatus.OPEN }, orders.size)
     }
 
     private fun move(n: Nation, step: Int) {

@@ -11,7 +11,7 @@ class CalculatorActivity : ScreenActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        tvTitle.text = "Calculator"
+        tvTitle.text = getString(R.string.calculator)
         show()
     }
 
@@ -20,8 +20,8 @@ class CalculatorActivity : ScreenActivity() {
         footer.orientation = LinearLayout.VERTICAL
         productionResult(footer, sheet)
         footer.line(4) {
-            button("Back") { finish() }
-            button("Clear") {
+            button(getString(R.string.back)) { finish() }
+            button(getString(R.string.clear)) {
                 currentFocus?.clearFocus()
                 sheet = NationState()
                 show()
