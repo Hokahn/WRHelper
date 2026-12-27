@@ -221,7 +221,7 @@
     <string name="stance_title">%1$s, %2$s</string>
     <string name="stance_offensive">en attaque</string>
     <string name="stance_defensive">en défense</string>
-    <string name="stance_ground">sol-sol</string>
+    <string name="stance_ground">cibles au sol</string>
     <string name="stance_anti_air">DCA</string>
     <string name="stance_air">air</string>
     <string name="stance_air_ground">air/sol</string>
