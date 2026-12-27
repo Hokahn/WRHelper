@@ -30,6 +30,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
+import androidx.core.view.updatePaddingRelative
 import androidx.core.widget.addTextChangedListener
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -47,6 +48,12 @@ abstract class ScreenActivity : AppCompatActivity() {
     protected lateinit var btnMenu: ImageButton
     private val live = mutableListOf<() -> Unit>()
 
+    /** The start screen has nothing to go back to. */
+    protected open val hasBack = true
+
+    /** What "<" beside the title does. */
+    protected open fun back() = finish()
+
     protected val landscape get() = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -59,6 +66,10 @@ abstract class ScreenActivity : AppCompatActivity() {
         tvSubtitle = findViewById(R.id.tvSubtitle)
         tvTimer = findViewById(R.id.tvTimer)
         btnMenu = findViewById(R.id.btnMenu)
+        if (hasBack) {
+            findViewById<View>(R.id.header).updatePaddingRelative(start = dp(4))
+            findViewById<View>(R.id.btnBack).apply { visibility = View.VISIBLE; setOnClickListener { back() } }
+        }
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.root)) { v, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout() or WindowInsetsCompat.Type.ime())
             findViewById<View>(R.id.header).updatePadding(top = bars.top)
@@ -73,6 +84,9 @@ abstract class ScreenActivity : AppCompatActivity() {
         content.removeAllViews()
         footer.removeAllViews()
         fill()
+        footer.visibility = if (footer.childCount > 0) View.VISIBLE else View.GONE
+        // an empty second line would push the title above the "<" beside it
+        tvSubtitle.visibility = if (tvSubtitle.text.isEmpty()) View.GONE else View.VISIBLE
         changed()
     }
 

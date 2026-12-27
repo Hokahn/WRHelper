@@ -1,6 +1,8 @@
 package com.hokahn.warroom
 
 class MoraleActivity : GameActivity(Phase.MORALE) {
+    override fun back() = go(Phase.MOVEMENT)
+
     override fun fill() {
         content.text(15, color = R.color.wr_muted) { getString(R.string.morale_hint) }.setPadding(0, 0, 0, dp(8))
         content.nationCards(game.turnOrder, ::summary) { n ->
@@ -17,7 +19,6 @@ class MoraleActivity : GameActivity(Phase.MORALE) {
             check(getString(R.string.pay_back, threshold), { game.morale(n).movedBack }) { s.stepBack = it }
             check(getString(R.string.homeless), { s.homeless }) { s.homeless = it }
         }
-        footer.button(getString(R.string.back)) { go(Phase.MOVEMENT) }
         footer.button(getString(R.string.phase_production), primary = true) { go(Phase.PRODUCTION) }
     }
 

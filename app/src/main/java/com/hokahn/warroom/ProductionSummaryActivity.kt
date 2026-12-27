@@ -3,9 +3,10 @@ package com.hokahn.warroom
 import android.widget.LinearLayout
 
 class ProductionSummaryActivity : GameActivity(Phase.SUMMARY) {
+    override fun back() = go(Phase.PRODUCTION)
+
     override fun fill() {
         for (n in game.nations.keys) content.nationReport(this, game, n, orders = false)
-        footer.button(getString(R.string.back)) { go(Phase.PRODUCTION) }
         footer.button(getString(R.string.start_round, game.round + 1), primary = true) {
             game = game.nextRound()
             GameData.activate(this, game)
