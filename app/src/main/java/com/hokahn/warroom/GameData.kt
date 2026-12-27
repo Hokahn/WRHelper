@@ -1,236 +1,206 @@
 package com.hokahn.warroom
 
 import android.content.Context
-import java.io.ObjectInputStream
-import java.io.ObjectOutputStream
-import java.io.Serializable
+import android.util.AtomicFile
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.File
+import java.util.UUID
 
-object GameData {
+enum class Phase(val label: String, val screen: Class<out GameActivity>) {
+    ROUND_START("Economy", RoundStartActivity::class.java),
+    PLANNING("Planning", PlanningActivity::class.java),
+    MOVEMENT("Movement", ExecutionActivity::class.java),
+    MORALE("Morale", MoraleActivity::class.java),
+    PRODUCTION("Production", ProductionActivity::class.java),
+    SUMMARY("Summary", ProductionSummaryActivity::class.java);
 
-    var activeGame: GameState = GameState()
+    val timed get() = this == PLANNING || this == PRODUCTION
+}
 
-    const val PHASE_ROUND_START = "ROUND_START"
-    const val PHASE_PLANNING = "PLANNING"
-    const val PHASE_EXECUTION = "EXECUTION"
-    const val PHASE_PRODUCTION = "PRODUCTION"
-    const val PHASE_PROD_SUMMARY = "PROD_SUMMARY"
+/**
+ * Only inputs are stored. Results (resources left, new zone) are calculated by [Rules] when needed
+ * and move into the next round in [GameState.nextRound] only, so going back never counts anything twice.
+ */
+class NationState {
+    // carried from round to round
+    var stock = Res()
+    var income = Res()
+    var zone = Zone.WHITE
+    var stress = 0
+    var medals = 0
+    var disrupted = false
 
-    val scenarioNations = mapOf(
-        "Global War" to listOf("Great Britain", "Soviet Union", "United States", "China", "Germany", "Italy", "Japan"),
-        "War in Europe" to listOf("Great Britain", "Soviet Union", "United States", "Germany", "Italy"),
-        "War in the Pacific" to listOf("Great Britain", "United States", "China", "Japan"),
-        "North Africa" to listOf("Great Britain", "United States", "Germany", "Italy"),
-        "Eastern Front" to listOf("Soviet Union", "Germany")
-    )
+    // this round only
+    var collected = Res()
+    var bid = 0
+    val orders = MutableList(Rules.SLOTS) { Order() }
+    val losses = mutableMapOf<UnitType, Int>()
+    var otherStress = 0
+    var medalsWon = 0
+    var medalsUsed = 0
+    var stepBack = false
+    var homeless = false
+    var adjust = Res()
+    var trade = Trade.NONE
+    val purchases = mutableMapOf<UnitType, Int>()
+    var goodsPaid = Res()
 
-    fun getNationEmoji(nation: String): String {
-        return when(nation) {
-            "Great Britain" -> "🇬🇧"
-            "Soviet Union" -> "☭"
-            "United States" -> "🇺🇸"
-            "China" -> "🇹🇼"
-            "Germany" -> "✙"
-            "Italy" -> "🇮🇹"
-            "Japan" -> "🎌"
-            "Neutral" -> "🏳️"
-            else -> "🌊"
+    /** What the nation should own before production. [adjust] holds the correction typed by the player. */
+    val calculated get() = stock + collected - Res(oil = bid)
+
+    fun toJson() = JSONObject().put("stock", res(stock)).put("income", res(income)).put("zone", zone.name).put("stress", stress)
+        .put("medals", medals).put("disrupted", disrupted).put("collected", res(collected)).put("bid", bid)
+        .put("orders", JSONArray(orders.map { JSONArray(listOf(it.command, it.region, it.status.name)) }))
+        .put("losses", counts(losses)).put("otherStress", otherStress).put("medalsWon", medalsWon).put("medalsUsed", medalsUsed)
+        .put("stepBack", stepBack).put("homeless", homeless).put("adjust", res(adjust)).put("trade", trade.name)
+        .put("purchases", counts(purchases)).put("goodsPaid", res(goodsPaid))
+
+    companion object {
+        private fun res(r: Res) = JSONArray(listOf(r.oil, r.iron, r.osr))
+        private fun counts(m: Map<UnitType, Int>) = JSONObject(m.filterValues { it > 0 }.mapKeys { it.key.name })
+        private fun JSONObject.res(key: String) = optJSONArray(key)?.let { Res(it.getInt(0), it.getInt(1), it.getInt(2)) } ?: Res()
+        private fun JSONObject.readCounts(key: String, into: MutableMap<UnitType, Int>) {
+            optJSONObject(key)?.let { o -> o.keys().forEach { into[UnitType.valueOf(it)] = o.getInt(it) } }
+        }
+
+        // A field that is missing in an older file keeps its default, so new fields need no migration.
+        fun fromJson(j: JSONObject) = NationState().apply {
+            stock = j.res("stock")
+            income = j.res("income")
+            zone = Zone.valueOf(j.optString("zone", zone.name))
+            stress = j.optInt("stress")
+            medals = j.optInt("medals")
+            disrupted = j.optBoolean("disrupted")
+            collected = j.res("collected")
+            bid = j.optInt("bid")
+            j.optJSONArray("orders")?.let { a ->
+                for (i in 0 until a.length()) a.getJSONArray(i).let { orders[i] = Order(it.getString(0), it.getString(1), OrderStatus.valueOf(it.getString(2))) }
+            }
+            j.readCounts("losses", losses)
+            otherStress = j.optInt("otherStress")
+            medalsWon = j.optInt("medalsWon")
+            medalsUsed = j.optInt("medalsUsed")
+            stepBack = j.optBoolean("stepBack")
+            homeless = j.optBoolean("homeless")
+            adjust = j.res("adjust")
+            trade = Trade.valueOf(j.optString("trade", trade.name))
+            j.readCounts("purchases", purchases)
+            goodsPaid = j.res("goodsPaid")
+        }
+    }
+}
+
+class GameState(val id: String, val name: String, val scenario: Scenario, val timerMinutes: Int, nationList: Collection<Nation>) {
+    var round = 1
+    var phase = Phase.ROUND_START
+    var remainingMillis = 0L
+    val nations: Map<Nation, NationState> = nationList.associateWith { NationState() }.toMutableMap()
+    var turnOrder: List<Nation> = nationList.toList()
+    val past = mutableListOf<GameState>()
+
+    fun state(n: Nation) = nations.getValue(n)
+    fun threshold(n: Nation) = scenario.thresholds.getValue(n)
+    fun morale(n: Nation) = Rules.morale(state(n), threshold(n))
+    fun maxOrders(n: Nation) = Rules.maxOrders(n, scenario, state(n).disrupted)
+    val bothSides get() = nations.keys.any { it.allied } && nations.keys.any { !it.allied }
+
+    fun enter(next: Phase) {
+        phase = next
+        remainingMillis = if (next.timed) timerMinutes * 60_000L else 0
+    }
+
+    /** Red zone or worse: no new resources. The remembered income stays for later. */
+    fun collectIncome() = nations.values.forEach { it.collected = if (it.zone >= Zone.RED) Res() else it.income }
+
+    fun drawTurnOrder() {
+        turnOrder = Rules.turnOrder(nations.mapValues { it.value.bid })
+    }
+
+    /** The one place where results of a round become the start of the next one. */
+    fun nextRound(): GameState = GameState(id, name, scenario, timerMinutes, nations.keys).also { new ->
+        new.round = round + 1
+        new.past += past
+        new.past += this
+        past.clear()
+        for ((n, old) in nations) new.state(n).run {
+            val production = Rules.production(old)
+            val morale = morale(n)
+            stock = production.left
+            income = old.income
+            zone = morale.zone
+            stress = morale.stress
+            medals = morale.medals + production.goods
+            // A manual tick survives as long as the zone does not change.
+            disrupted = if (zone == old.zone) old.disrupted else zone >= Zone.ORANGE
         }
     }
 
-    fun getUnitCategoryEmoji(unit: String): String {
-        return when (unit) {
-            "INF", "ART", "ARM" -> "🪖"
-            "FTR", "BMR" -> "🪽"
-            "SS", "CR", "CV", "BB" -> "⚓"
-            "CG" -> "📦"
-            else -> "📦"
-        }
-    }
+    fun toJson(): JSONObject = JSONObject().put("version", 1).put("id", id).put("name", name).put("scenario", scenario.name)
+        .put("timerMinutes", timerMinutes).put("round", round).put("phase", phase.name).put("remainingMillis", remainingMillis)
+        .put("nations", JSONArray(nations.map { (n, s) -> s.toJson().put("nation", n.name) }))
+        .put("turnOrder", JSONArray(turnOrder.map { it.name })).put("past", JSONArray(past.map { it.toJson() }))
 
-    fun getTerritoryOwner(input: String): String {
-        val code = input.uppercase().trim()
-        return when {
-            code.startsWith("G") -> "Germany"
-            code.startsWith("J") -> "Japan"
-            code.startsWith("T") -> "Italy"
-            code.startsWith("U") -> "United States"
-            code.startsWith("B") -> "Great Britain"
-            code.startsWith("R") -> "Soviet Union"
-            code.startsWith("C") -> "China"
-            code.startsWith("A") -> "Atlantic"
-            code.startsWith("P") -> "Pacific"
-            code.startsWith("M") -> "Mediterranean"
-            code.startsWith("I") -> "Indian Ocean"
-            code.startsWith("N") -> "Neutral"
-            else -> ""
-        }
-    }
-
-    fun getCommandType(input: String): String {
-        val id = input.toIntOrNull() ?: return ""
-        return when (id) {
-            in 1..9 -> "⚓ NAVAL"
-            in 11..19 -> "🪽 AIR"
-            in 20..150 -> "🪖 GROUND"
-            else -> "⚠️ ERROR"
-        }
-    }
-
-    // NEU: Nimmt jetzt die Liste der gestörten Nationen entgegen
-    fun getMaxOrders(nation: String, scenario: String, disruptedNations: List<String>): Int {
-        var max = 9 // Standard
-
-        // 1. Basis-Regeln
-        if (nation == "China" || nation == "Italy") max = 6
-
-        // 2. Szenario-Regeln
-        if (scenario == "North Africa") {
-            max = 6
-        } else if (scenario == "War in Europe" || scenario == "War in the Pacific") {
-            if (nation == "United States" || nation == "Great Britain") {
-                max = 6
+    companion object {
+        fun fromJson(j: JSONObject): GameState {
+            val list = j.getJSONArray("nations").let { a -> List(a.length()) { a.getJSONObject(it) } }
+            val states = list.associate { Nation.valueOf(it.getString("nation")) to NationState.fromJson(it) }
+            return GameState(j.getString("id"), j.getString("name"), Scenario.valueOf(j.getString("scenario")), j.optInt("timerMinutes"), states.keys).apply {
+                round = j.optInt("round", 1)
+                phase = Phase.valueOf(j.getString("phase"))
+                remainingMillis = j.optLong("remainingMillis")
+                (nations as MutableMap).putAll(states)
+                j.optJSONArray("turnOrder")?.let { a -> turnOrder = List(a.length()) { Nation.valueOf(a.getString(it)) } }
+                j.optJSONArray("past")?.let { a -> for (i in 0 until a.length()) past += fromJson(a.getJSONObject(i)) }
             }
         }
-
-        // 3. Stress: Prüfen, ob DIESE Nation in der Liste ist
-        if (disruptedNations.contains(nation)) {
-            max -= 3
-        }
-
-        return if (max < 0) 0 else max
-    }
-
-    val unitNames = mapOf(
-        "CG"  to "Civil Goods",
-        "INF" to "Infantry",
-        "ART" to "Artillery",
-        "ARM" to "Armor",
-        "FTR" to "Fighter",
-        "BMR" to "Bomber",
-        "SS"  to "Submarine",
-        "CR"  to "Cruiser",
-        "CV"  to "Carrier",
-        "BB"  to "Battleship"
-    )
-
-    val unitCosts = mapOf(
-        "INF" to Triple(0, 0, 2),
-        "ART" to Triple(0, 2, 1),
-        "ARM" to Triple(1, 2, 1),
-        "FTR" to Triple(2, 1, 1),
-        "BMR" to Triple(2, 2, 1),
-        "SS"  to Triple(1, 2, 1),
-        "CR"  to Triple(2, 3, 2),
-        "CV"  to Triple(4, 3, 3),
-        "BB"  to Triple(3, 4, 3)
-    )
-
-    fun getCostString(oil: Int, iron: Int, osr: Int): String {
-        val sb = StringBuilder()
-        if (oil > 0) sb.append("🛢️".repeat(oil) + " ")
-        if (iron > 0) sb.append("🔩".repeat(iron) + " ")
-        if (osr > 0) sb.append("🌾".repeat(osr))
-        return sb.toString().trim()
-    }
-
-    fun saveGame(context: Context) {
-        try {
-            val filename = "game_${activeGame.gameName.replace(" ", "_")}.dat"
-            val fileOut = context.openFileOutput(filename, Context.MODE_PRIVATE)
-            val out = ObjectOutputStream(fileOut)
-            out.writeObject(activeGame)
-            out.close()
-            fileOut.close()
-        } catch (e: Exception) { e.printStackTrace() }
-    }
-
-    fun deleteGame(context: Context, gameName: String) {
-        try {
-            val filename = "game_${gameName.replace(" ", "_")}.dat"
-            context.deleteFile(filename)
-        } catch (e: Exception) { e.printStackTrace() }
-    }
-
-    fun loadGame(context: Context, gameName: String) {
-        try {
-            val filename = "game_${gameName.replace(" ", "_")}.dat"
-            val fileIn = context.openFileInput(filename)
-            val inStream = ObjectInputStream(fileIn)
-            activeGame = inStream.readObject() as GameState
-            inStream.close()
-            fileIn.close()
-        } catch (e: Exception) { e.printStackTrace() }
-    }
-
-    fun getSavedGames(context: Context): List<String> {
-        val files = context.fileList()
-        return files.filter { it.startsWith("game_") && it.endsWith(".dat") }
-            .map { it.removePrefix("game_").removeSuffix(".dat").replace("_", " ") }
     }
 }
 
-class GameState : Serializable {
-    var gameName: String = "My Game"
-    var round: Int = 1
-    var scenario: String = "Global War"
-    var timerDuration: Int = 0
-    var currentPhase: String = GameData.PHASE_ROUND_START
-    var remainingMillis: Long = 0
+/** Saved games: one JSON file per game, named after a random id, so a game name may hold any character. */
+object GameData {
+    var activeGame: GameState? = null
 
-    // NEU: Liste der gestörten Nationen statt globaler Boolean
-    var disruptedNations: MutableList<String> = mutableListOf()
+    private fun file(c: Context, id: String) = File(c.filesDir, "game_$id.json")
+    private fun prefs(c: Context) = c.getSharedPreferences("app", Context.MODE_PRIVATE)
 
-    var nations: MutableList<String> = mutableListOf()
-    var nationData: MutableMap<String, NationState> = mutableMapOf()
-    var pastRounds: MutableList<GameState> = mutableListOf()
+    fun newId(): String = UUID.randomUUID().toString()
 
-    fun getNation(nation: String): NationState {
-        return nationData.getOrPut(nation) { NationState() }
+    fun activate(c: Context, game: GameState) {
+        activeGame = game
+        prefs(c).edit().putString("active", game.id).apply()
     }
 
-    fun copy(): GameState {
-        val newState = GameState()
-        newState.gameName = gameName
-        newState.round = round
-        newState.scenario = scenario
-        newState.timerDuration = timerDuration
-        newState.currentPhase = currentPhase
-        newState.remainingMillis = remainingMillis
-        // Kopiere die Liste
-        newState.disruptedNations.addAll(disruptedNations)
+    /** Brings the game back after Android has ended the app in the background. */
+    fun restore(c: Context): GameState? = activeGame
+        ?: prefs(c).getString("active", null)?.let { runCatching { read(file(c, it)) }.getOrNull() }?.also { activeGame = it }
 
-        newState.nations.addAll(nations)
-        for ((key, value) in nationData) {
-            newState.nationData[key] = value.copy()
-        }
-        return newState
+    fun save(c: Context): Boolean {
+        val game = activeGame ?: return false
+        val target = AtomicFile(file(c, game.id))
+        return runCatching {
+            val out = target.startWrite()
+            try {
+                out.write(game.toJson().toString().toByteArray())
+                target.finishWrite(out)
+            } catch (e: Exception) {
+                target.failWrite(out)
+                throw e
+            }
+        }.isSuccess
     }
-}
 
-class NationState : Serializable {
-    var oilBid: Int = 0
-    var oil: Int = 0
-    var iron: Int = 0
-    var osr: Int = 0
-    val movements = MutableList(9) { Pair("", "") }
-    var purchases: MutableMap<String, Int> = mutableMapOf()
-    var tradeAction: String = "No Trade"
-    var cgOil: Int = 0
-    var cgIron: Int = 0
-    var cgOsr: Int = 0
-
-    fun copy(): NationState {
-        val newNation = NationState()
-        newNation.oilBid = oilBid
-        newNation.oil = oil
-        newNation.iron = iron
-        newNation.osr = osr
-        newNation.tradeAction = tradeAction
-        newNation.cgOil = cgOil
-        newNation.cgIron = cgIron
-        newNation.cgOsr = cgOsr
-        for (i in movements.indices) { newNation.movements[i] = movements[i].copy() }
-        newNation.purchases.putAll(purchases)
-        return newNation
+    fun delete(c: Context, id: String) {
+        AtomicFile(file(c, id)).delete()
+        if (activeGame?.id == id) activeGame = null
     }
+
+    /** Readable games, newest first, and the number of files that could not be read. */
+    fun list(c: Context): Pair<List<GameState>, Int> {
+        val files = c.filesDir.listFiles { f -> f.name.startsWith("game_") && f.name.endsWith(".json") }.orEmpty().sortedByDescending { it.lastModified() }
+        val games = files.mapNotNull { runCatching { read(it) }.getOrNull() }
+        return games to files.size - games.size
+    }
+
+    private fun read(f: File) = GameState.fromJson(JSONObject(String(AtomicFile(f).readFully())))
 }

@@ -1,6 +1,8 @@
 # Notes for further development: War Room Helper
 
-Android app in Kotlin (package `com.hokahn.warroom`, minSdk 24). One activity per screen, rules and unit data in `GameData.kt`.
+Android app in Kotlin (package `com.hokahn.warroom`, minSdk 24). One activity per screen, all screens share `ScreenActivity`. Rules in `Rules.kt`, combat in `Battle.kt`, dice physics in `Dice.kt`, saved games in `GameData.kt`.
+
+**Read `docs/DECISIONS.md` before you change something, and add your decision there.** Tests: `gradlew testDebugUnitTest`.
 
 ## Build and release
 
@@ -8,7 +10,7 @@ Android app in Kotlin (package `com.hokahn.warroom`, minSdk 24). One activity pe
 2. Raise `versionCode` and `versionName` in `app/build.gradle.kts`.
 3. Release `WarRoomHelper.apk`.
 
-The build file has no signing configuration and the key is not in the repository. An update installs over an older version only if it is signed with the same key.
+The build file has no signing configuration and the key is not in the repository. Sign the unsigned release APK with `apksigner`; the owner keeps the key outside the repository in `Documents/WarRoom-Schluessel`. An update installs over an older version only if it is signed with the same key.
 
 No game rules text or artwork of War Room belongs in this repository.
 

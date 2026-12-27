@@ -1,9 +1,10 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Base.Theme.WARROOM" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+<resources>
+    <!-- Always light: the parchment look has no dark version. -->
+    <style name="Theme.WARROOM" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/wr_navy</item>
+        <item name="colorSecondary">@color/wr_navy</item>
+        <item name="colorAccent">@color/wr_navy</item>
+        <item name="colorSurface">@color/wr_card</item>
+        <item name="android:windowBackground">@color/wr_parchment</item>
     </style>
-
-    <style name="Theme.WARROOM" parent="Base.Theme.WARROOM" />
 </resources>

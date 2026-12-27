@@ -1,99 +1,62 @@
 package com.hokahn.warroom
 
-import android.content.Intent
-import android.os.Bundle
-import android.text.Html
 import android.view.View
-import android.widget.*
-import androidx.appcompat.app.AppCompatActivity
+import android.widget.LinearLayout
 
-class ExecutionActivity : AppCompatActivity() {
-
-    private lateinit var tvDetails: TextView
-    private lateinit var spinnerNation: Spinner
-    private lateinit var nationList: List<String>
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_execution)
-
-        GameData.activeGame.currentPhase = GameData.PHASE_EXECUTION
-        GameData.saveGame(this)
-
-        val tvTitle = findViewById<TextView>(R.id.tvExecutionTitle)
-        tvTitle.text = "EXECUTION - ROUND ${GameData.activeGame.round}"
-
-        tvDetails = findViewById(R.id.tvExecutionDetails)
-        spinnerNation = findViewById(R.id.spinnerNation)
-
-        nationList = GameData.activeGame.nations
-        val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, nationList)
-        spinnerNation.adapter = adapter
-
-        spinnerNation.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-            override fun onItemSelected(p0: AdapterView<*>?, p1: View?, pos: Int, p3: Long) {
-                showExecutionFor(nationList[pos])
+class ExecutionActivity : GameActivity(Phase.MOVEMENT) {
+    override fun fill() {
+        content.text(15, color = R.color.wr_muted) { "Highest bid first, equal bids drawn. Tap a nation when its turn comes." }.setPadding(0, 0, 0, dp(8))
+        content.nationCards(game.turnOrder, ::summary) { n ->
+            val s = game.state(n)
+            line {
+                text(15, 1f, R.color.wr_muted) { "Place in turn order" }
+                iconButton(R.drawable.ic_up, "Move ${n.label} up") { move(n, -1) }
+                iconButton(R.drawable.ic_down, "Move ${n.label} down") { move(n, 1) }
             }
-            override fun onNothingSelected(p0: AdapterView<*>?) {}
+            val used = s.orders.indices.filter { !s.orders[it].empty }
+            if (used.isEmpty()) text { "No orders" }
+            val hints = Rules.orderHints(n, s.orders)
+            for (i in used) order(s, i, hints[i])
         }
-
-        findViewById<Button>(R.id.btnExit).setOnClickListener {
-            GameData.saveGame(this)
-            val intent = Intent(this, MainActivity::class.java)
-            intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
-            startActivity(intent)
-        }
-
-        findViewById<Button>(R.id.btnProduction).setOnClickListener {
-            val minutes = GameData.activeGame.timerDuration
-            if (minutes > 0) {
-                GameData.activeGame.remainingMillis = minutes * 60 * 1000L
-            } else {
-                GameData.activeGame.remainingMillis = 0
-            }
-            GameData.activeGame.currentPhase = GameData.PHASE_PRODUCTION
-            startActivity(Intent(this, ProductionActivity::class.java))
+        footer.button("Morale", primary = true) {
+            val open = game.nations.values.sumOf { s -> s.orders.count { !it.empty && it.status == OrderStatus.OPEN } }
+            if (open == 0) go(Phase.MORALE) else ask("Go to morale", "Orders still open: $open", "Continue") { go(Phase.MORALE) }
         }
     }
 
-    private fun showExecutionFor(nation: String) {
-        val state = GameData.activeGame.getNation(nation)
-        val nationEmoji = GameData.getNationEmoji(nation)
-        val sb = StringBuilder()
-
-        // Titel: Emoji + Name
-        sb.append("<b>$nationEmoji $nation</b><br>")
-        sb.append("🛢️ Bid: <b>${state.oilBid}</b><br><br>")
-        sb.append("ORDERS:<br>")
-        sb.append("----------------<br>")
-
-        var hasOrders = false
-        for ((index, move) in state.movements.withIndex()) {
-            val cmd = move.first
-            val tgt = move.second
-
-            if (cmd.isNotEmpty() || tgt.isNotEmpty()) {
-                val type = GameData.getCommandType(cmd)
-                val owner = GameData.getTerritoryOwner(tgt)
-
-                // Name des Landes (z.B. Germany) holen
-                // Anzeige: 1. 55 (GROUND) -> G-5 (✙ Germany)
-                val locationInfo = if(owner.isNotEmpty()) {
-                    val flag = GameData.getNationEmoji(owner)
-                    "($flag $owner)"
-                } else {
-                    ""
+    private fun LinearLayout.order(s: NationState, i: Int, hint: String?) {
+        val row = line {
+            minimumHeight = dp(48)
+            text(18, 1f) { "${i + 1}.  ${s.orders[i].rich}" + (hint?.let { "\n[warning] $it" } ?: "") }
+            text(15) {
+                when (s.orders[i].status) {
+                    OrderStatus.OPEN -> "Open [open]"
+                    OrderStatus.DONE -> "Done [done]"
+                    OrderStatus.CANCELLED -> "Cancelled [cancel]"
                 }
-
-                // Fettgedruckte Befehle und Ziele
-                sb.append("${index + 1}. <b>$cmd</b> ($type) -> <b>$tgt</b> $locationInfo<br>")
-                hasOrders = true
             }
         }
+        row.setOnClickListener {
+            val o = s.orders[i]
+            s.orders[i] = o.copy(status = OrderStatus.values()[(o.status.ordinal + 1) % OrderStatus.values().size])
+            changed()
+        }
+        row.accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+    }
 
-        if (!hasOrders) sb.append("No orders issued.<br>")
+    private fun summary(n: Nation): String {
+        val s = game.state(n)
+        val orders = s.orders.filter { !it.empty }
+        return "${game.turnOrder.indexOf(n) + 1}. turn, bid ${s.bid} [oil], ${orders.count { it.status != OrderStatus.OPEN }} of ${orders.size} orders resolved"
+    }
 
-        // HTML rendern für fette Schrift
-        tvDetails.text = Html.fromHtml(sb.toString(), Html.FROM_HTML_MODE_COMPACT)
+    private fun move(n: Nation, step: Int) {
+        val list = game.turnOrder.toMutableList()
+        val from = list.indexOf(n)
+        val to = from + step
+        if (to !in list.indices) return
+        list.add(to, list.removeAt(from))
+        game.turnOrder = list
+        show()
     }
 }
