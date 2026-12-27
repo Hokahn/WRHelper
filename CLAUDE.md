@@ -1,6 +1,6 @@
 # Notes for further development: War Room Helper
 
-Android app in Kotlin (package `com.hokahn.warroom`, minSdk 24). One activity per screen, all screens share `ScreenActivity`. Rules in `Rules.kt`, combat in `Battle.kt`, raids in `Raid.kt`, territory data in `Territories.kt`, dice physics in `Dice.kt`, saved games in `GameData.kt`. Texts are in `res/values` (English) and `res/values-de` (German), change both.
+Android app in Kotlin (package `com.hokahn.warroom`, minSdk 24). One activity per screen, all screens share `ScreenActivity`. Rules in `Rules.kt`, combat in `Battle.kt`, raids in `Raid.kt`, territory data in `Territories.kt`, dice physics in `Dice.kt`, saved games in `GameData.kt`. Texts are in `res/values` (English) and in `values-de`, `values-es`, `values-fr`, `values-it`, `values-zh-rCN` and `values-ja`. Change all seven, `TranslationTest` checks keys, icon marks and placeholders.
 
 **Read `docs/DECISIONS.md` before you change something, and add your decision there.** Tests: `gradlew testDebugUnitTest`.
 

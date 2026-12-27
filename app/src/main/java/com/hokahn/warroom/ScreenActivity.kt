@@ -139,6 +139,8 @@ abstract class ScreenActivity : AppCompatActivity() {
         it.letterSpacing = 0f
         it.cornerRadius = dp(10)
         it.minHeight = dp(48)
+        // buttons that share a row need the width for their word, else "Pronóstico" breaks in the middle
+        if (weight > 0) it.setPadding(dp(8), it.paddingTop, dp(8), it.paddingBottom)
         it.backgroundTintList = ColorStateList.valueOf(getColor(if (primary) R.color.wr_gold else R.color.wr_card))
         it.setTextColor(getColor(R.color.wr_text))
         it.setOnClickListener { click() }
@@ -151,7 +153,7 @@ abstract class ScreenActivity : AppCompatActivity() {
         column(1f) {
             text { name }
             if (detail.isNotEmpty()) text(15) { detail }
-        }
+        }.setPadding(0, 0, dp(8), 0)
         lateinit var number: TextView
         fun round(sign: String, action: String, step: Int) = MaterialButton(context).also {
             it.text = sign

@@ -49,11 +49,15 @@ class MainActivity : ScreenActivity() {
         }
     }
 
-    /** Some players want German, others the English words printed on the cards. */
+    /** Some players want their own language, others the English words printed on the cards. */
     private fun language() {
-        val tags = listOf("", "en", "de")
-        choose(getString(R.string.language), listOf(getString(R.string.language_system), "English", "Deutsch")) {
-            AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tags[it]))
+        // every name stays in its own language, so a player can find it from any other
+        val languages = listOf(
+            "" to getString(R.string.language_system), "en" to "English", "de" to "Deutsch", "es" to "Español",
+            "fr" to "Français", "it" to "Italiano", "zh-CN" to "简体中文", "ja" to "日本語"
+        )
+        choose(getString(R.string.language), languages.map { it.second }) {
+            AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(languages[it].first))
         }
     }
 }
