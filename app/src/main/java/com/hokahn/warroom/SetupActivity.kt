@@ -2,94 +2,81 @@ package com.hokahn.warroom
 
 import android.content.Intent
 import android.os.Bundle
-import android.view.View
-import android.widget.AdapterView
-import android.widget.ArrayAdapter
-import android.widget.Button
+import android.text.InputFilter
+import android.view.ViewGroup.LayoutParams.MATCH_PARENT
+import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.EditText
-import android.widget.Spinner
-import android.widget.TextView
+import android.widget.LinearLayout
 import android.widget.Toast
-import androidx.appcompat.app.AppCompatActivity
 
-class SetupActivity : AppCompatActivity() {
-
-    private val selectedNations = mutableListOf<String>()
-    private lateinit var spinnerNation: Spinner
-    private lateinit var spinnerVersion: Spinner
+class SetupActivity : ScreenActivity() {
+    private lateinit var name: EditText
+    private var scenario = Scenario.GLOBAL
+    private var minutes = 0
+    private val nations = Scenario.GLOBAL.thresholds.keys.toMutableSet()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_setup)
-
-        val etGameName = findViewById<EditText>(R.id.etGameName)
-        spinnerVersion = findViewById(R.id.spinnerVersion)
-        spinnerNation = findViewById(R.id.spinnerNation)
-        val spinnerTimer = findViewById<Spinner>(R.id.spinnerTimer)
-        val btnAdd = findViewById<Button>(R.id.btnAddNation)
-        val tvList = findViewById<TextView>(R.id.tvNationList)
-        val btnStart = findViewById<Button>(R.id.btnStartPlanning)
-
-        // 1. Szenarien laden
-        val versions = GameData.scenarioNations.keys.toList()
-        spinnerVersion.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, versions)
-
-        // 2. Timer Liste generieren (No Timer, 1 min ... 60 min)
-        val timerOptions = mutableListOf("No Timer")
-        for (i in 1..60) {
-            timerOptions.add("$i min")
+        savedInstanceState?.let { s ->
+            scenario = Scenario.valueOf(s.getString("scenario")!!)
+            minutes = s.getInt("minutes")
+            nations.clear()
+            nations += s.getStringArray("nations")!!.map { Nation.valueOf(it) }
         }
-        spinnerTimer.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, timerOptions)
-        spinnerTimer.setSelection(0) // Das erste Element ist immer"No Timer"
-
-        // 3. Listener für Szenario-Wechsel (Filtert Nationen)
-        spinnerVersion.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
-                updateNationSpinner()
-                // Reset Selection wenn Szenario wechselt
-                selectedNations.clear()
-                tvList.text = ""
+        tvTitle.text = "New game"
+        build {
+            content.heading("Name")
+            name = EditText(this).also {
+                it.setText(savedInstanceState?.getString("name").orEmpty())
+                it.hint = "Friday night"
+                it.contentDescription = "Name"
+                it.setSingleLine()
+                it.minHeight = dp(48)
+                it.filters = arrayOf(InputFilter.LengthFilter(40))
+                it.setTextColor(getColor(R.color.wr_text))
+                content.addView(it, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
             }
-            override fun onNothingSelected(parent: AdapterView<*>?) {}
-        }
-
-        // Initiale Nationen laden
-        updateNationSpinner()
-
-        btnAdd.setOnClickListener {
-            val nation = spinnerNation.selectedItem?.toString() ?: return@setOnClickListener
-            if (!selectedNations.contains(nation)) {
-                selectedNations.add(nation)
-                tvList.text = selectedNations.joinToString("\n")
+            content.heading("Scenario")
+            val pick = content.line { button(scenario.label) {} }.getChildAt(0) as com.google.android.material.button.MaterialButton
+            pick.setOnClickListener {
+                choose("Scenario", Scenario.values().map { it.label }) { i ->
+                    scenario = Scenario.values()[i]
+                    nations.clear()
+                    nations += scenario.thresholds.keys
+                    changed()
+                }
             }
-        }
-
-        btnStart.setOnClickListener {
-            if (selectedNations.isEmpty()) {
-                Toast.makeText(this, "Select at least one nation", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
+            onChange { pick.text = scenario.label }
+            content.heading("Nations on this phone")
+            content.card {
+                for (n in Nation.values()) {
+                    val row = line {
+                        icon(n.icon)
+                        check(n.label, { n in nations }) { if (it) nations += n else nations -= n }
+                    }
+                    onChange { row.visibility = if (n in scenario.thresholds) android.view.View.VISIBLE else android.view.View.GONE }
+                }
             }
-
-            GameData.activeGame = GameState()
-            GameData.activeGame.gameName = etGameName.text.toString().ifEmpty { "Unnamed Game" }
-            GameData.activeGame.scenario = spinnerVersion.selectedItem.toString()
-            GameData.activeGame.nations.addAll(selectedNations)
-
-            // Timer Logik auslesen
-            val timerSelection = spinnerTimer.selectedItemPosition // Index 0 = No Timer, Index 1 = 1 min
-            GameData.activeGame.timerDuration = timerSelection // Index entspricht genau den Minuten (0 = aus)
-
-            GameData.activeGame.currentPhase = GameData.PHASE_ROUND_START
-            val intent = Intent(this, RoundStartActivity::class.java)
-            startActivity(intent)
+            content.heading("Minutes for planning and for production, 0 for no timer")
+            content.line { number(R.drawable.ic_timer, "Minutes", 60, { minutes }) { minutes = it } }
+            footer.button("Create game", primary = true) { start() }
         }
     }
 
-    private fun updateNationSpinner() {
-        val scenario = spinnerVersion.selectedItem.toString()
-        val availableNations = GameData.scenarioNations[scenario] ?: emptyList()
+    private fun start() {
+        if (nations.isEmpty()) return Toast.makeText(this, "Choose at least one nation", Toast.LENGTH_SHORT).show()
+        val game = GameState(GameData.newId(), name.text.toString().trim().ifEmpty { "War Room" }, scenario, minutes, nations.sorted())
+        GameData.activate(this, game)
+        if (!GameData.save(this)) return Toast.makeText(this, "The game could not be saved. Check the free storage.", Toast.LENGTH_LONG).show()
+        startActivity(Intent(this, game.phase.screen))
+        finish()
+    }
 
-        val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, availableNations)
-        spinnerNation.adapter = adapter
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString("name", name.text.toString())
+        outState.putString("scenario", scenario.name)
+        outState.putInt("minutes", minutes)
+        outState.putStringArray("nations", nations.map { it.name }.toTypedArray())
     }
 }

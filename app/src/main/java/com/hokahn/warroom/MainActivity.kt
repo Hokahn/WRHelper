@@ -1,113 +1,46 @@
 package com.hokahn.warroom
 
-import android.app.AlertDialog
 import android.content.Intent
-import android.os.Bundle
-import android.view.Gravity
-import android.widget.Button
 import android.widget.LinearLayout
-import android.widget.TextView
-import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.app.AppCompatDelegate
 
-class MainActivity : AppCompatActivity() {
-    override fun onCreate(savedInstanceState: Bundle?) {
-        AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
-
-        super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main)
-
-        findViewById<android.view.View>(android.R.id.content).setBackgroundResource(R.color.wr_parchment)
-
-        val btnNewGame = findViewById<Button>(R.id.btnNewGame)
-        btnNewGame.setOnClickListener {
-            val options = arrayOf("Start New Game", "Open Production Calculator")
-
-            AlertDialog.Builder(this)
-                .setTitle("Select Mode")
-                .setItems(options) { _, which ->
-                    if (which == 0) {
-                        val intent = Intent(this, SetupActivity::class.java)
-                        startActivity(intent)
-                    } else {
-                        val intent = Intent(this, CalculatorActivity::class.java)
-                        startActivity(intent)
-                    }
-                }
-                .show()
-        }
-    }
-
+class MainActivity : ScreenActivity() {
     override fun onResume() {
         super.onResume()
-        loadGameList()
-    }
-
-    private fun loadGameList() {
-        val gameListContainer = findViewById<LinearLayout>(R.id.gameListContainer)
-        gameListContainer.removeAllViews()
-
-        val savedGames = GameData.getSavedGames(this)
-
-        if (savedGames.isEmpty()) {
-            val tv = TextView(this)
-            tv.text = "No Games Found."
-            tv.textSize = 18f
-            tv.gravity = Gravity.CENTER
-            tv.setTextColor(getColor(R.color.wr_text))
-            tv.setPadding(30, 30, 30, 30)
-            gameListContainer.addView(tv)
-        } else {
-            for (gameName in savedGames) {
-                val row = LinearLayout(this)
-                row.orientation = LinearLayout.HORIZONTAL
-                row.setPadding(10, 10, 10, 20)
-
-                val btnLoad = Button(this)
-                btnLoad.text = "LOAD: $gameName"
-                btnLoad.setBackgroundColor(getColor(R.color.wr_gold))
-                btnLoad.setTextColor(getColor(R.color.black))
-                val paramsLoad = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-                paramsLoad.marginEnd = 10
-                btnLoad.layoutParams = paramsLoad
-
-                val btnDelete = Button(this)
-                btnDelete.text = "🗑"
-                btnDelete.setBackgroundColor(getColor(R.color.wr_red))
-                btnDelete.setTextColor(getColor(R.color.white))
-                val paramsDel = LinearLayout.LayoutParams(150, LinearLayout.LayoutParams.WRAP_CONTENT)
-                btnDelete.layoutParams = paramsDel
-
-                btnLoad.setOnClickListener {
-                    GameData.loadGame(this, gameName)
-
-                    val targetActivity = when (GameData.activeGame.currentPhase) {
-                        GameData.PHASE_ROUND_START -> RoundStartActivity::class.java
-                        GameData.PHASE_PLANNING -> PlanningActivity::class.java
-                        GameData.PHASE_EXECUTION -> ExecutionActivity::class.java
-                        GameData.PHASE_PRODUCTION -> ProductionActivity::class.java
-                        GameData.PHASE_PROD_SUMMARY -> ProductionSummaryActivity::class.java
-                        else -> RoundStartActivity::class.java
-                    }
-                    startActivity(Intent(this, targetActivity))
-                }
-
-                btnDelete.setOnClickListener {
-                    AlertDialog.Builder(this)
-                        .setTitle("Delete Game?")
-                        .setMessage("Do you really want to delete '$gameName'?")
-                        .setPositiveButton("Yes") { _, _ ->
-                            GameData.deleteGame(this, gameName)
-                            loadGameList()
+        tvTitle.text = getString(R.string.app_name)
+        tvSubtitle.text = getString(R.string.app_subtitle)
+        val (games, broken) = GameData.list(this)
+        build {
+            if (games.isEmpty()) content.card { text { "No games yet. Start your first one below." } }
+            if (broken > 0) content.card { text { "[warning] Saved games that this version cannot read: $broken" } }
+            for (g in games) content.card {
+                line {
+                    val open = line(weight = 1f) {
+                        column(1f) {
+                            text(18, bold = true) { g.name }
+                            text(15, color = R.color.wr_muted) { "${g.scenario.label}, round ${g.round}, ${g.phase.label.lowercase()}" }
+                            text(20) { g.nations.keys.joinToString(" ") { "[nation_${it.name.lowercase()}]" } }
                         }
-                        .setNegativeButton("No", null)
-                        .show()
+                    }
+                    open.contentDescription = "Open ${g.name}"
+                    open.setOnClickListener {
+                        GameData.activate(this@MainActivity, g)
+                        startActivity(Intent(this@MainActivity, g.phase.screen))
+                    }
+                    iconButton(R.drawable.ic_delete, "Delete ${g.name}") {
+                        ask("Delete game", "\"${g.name}\" and its past rounds will be gone for good.", "Delete") {
+                            GameData.delete(this@MainActivity, g.id)
+                            onResume()
+                        }
+                    }
                 }
-
-                row.addView(btnLoad)
-                row.addView(btnDelete)
-                gameListContainer.addView(row)
             }
+            footer.orientation = LinearLayout.VERTICAL
+            footer.line {
+                button("Costs") { startActivity(Intent(this@MainActivity, CalculatorActivity::class.java)) }
+                button("Battle") { startActivity(Intent(this@MainActivity, BattleActivity::class.java)) }
+                button("Dice") { startActivity(Intent(this@MainActivity, DiceActivity::class.java).putExtra("free", true)) }
+            }
+            footer.line { button("New game", primary = true) { startActivity(Intent(this@MainActivity, SetupActivity::class.java)) } }
         }
     }
 }

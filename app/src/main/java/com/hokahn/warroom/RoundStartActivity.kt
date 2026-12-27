@@ -1,120 +1,47 @@
 package com.hokahn.warroom
 
-import android.content.Intent
-import android.graphics.Color
-import android.os.Bundle
-import android.widget.Button
-import android.widget.CheckBox
-import android.widget.LinearLayout
-import android.widget.TextView
-import androidx.appcompat.app.AppCompatActivity
+import android.view.View
 
-class RoundStartActivity : AppCompatActivity() {
-
-    private lateinit var llContainer: LinearLayout
-    // Wir speichern Referenzen zu den Checkboxen, um sie später auszulesen
-    private val nationCheckBoxes = mutableMapOf<String, CheckBox>()
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_round_start)
-
-        GameData.activeGame.currentPhase = GameData.PHASE_ROUND_START
-        GameData.saveGame(this)
-
-        val tvTitle = findViewById<TextView>(R.id.tvRoundTitle)
-        val tvInfo = findViewById<TextView>(R.id.tvGameInfo)
-        llContainer = findViewById(R.id.llNationsContainer)
-
-        tvTitle.text = "ROUND ${GameData.activeGame.round}"
-
-        val timerText = if(GameData.activeGame.timerDuration > 0) "${GameData.activeGame.timerDuration} min" else "No Timer"
-        tvInfo.text = "${GameData.activeGame.gameName}\n\nScenario: ${GameData.activeGame.scenario}\nTimer: $timerText"
-
-        // Dynamisch Checkboxen für jede Nation erstellen
-        populateNationList()
-
-        findViewById<Button>(R.id.btnStartRound).setOnClickListener {
-            // Speichern der Disrupted States
-            GameData.activeGame.disruptedNations.clear()
-
-            for ((nation, checkBox) in nationCheckBoxes) {
-                if (checkBox.isChecked) {
-                    GameData.activeGame.disruptedNations.add(nation)
+class RoundStartActivity : GameActivity(Phase.ROUND_START) {
+    override fun fill() {
+        content.text(15, color = R.color.wr_muted) { "Tap a nation to enter resources and morale. Both are optional." }.setPadding(0, 0, 0, dp(8))
+        content.nationCards(game.nations.keys.toList(), ::summary) { n ->
+            val s = game.state(n)
+            val oil = n != Nation.CHINA
+            heading("Resources in stock")
+            resources("Stock", { s.stock }, { s.stock = it }, oil)
+            heading("Income per round, kept for later rounds")
+            resources("Income", { s.income }, { s.income = it }, oil)
+            text(15, color = R.color.wr_red) { "[warning] Red zone: no income this round" }.also { tv -> onChange { tv.visibility = if (s.zone >= Zone.RED) View.VISIBLE else View.GONE } }
+            heading("Morale")
+            line {
+                val zone = button("") {}
+                zone.setOnClickListener {
+                    choose("Zone of ${n.label}", Zone.values().map { "${it.label}: ${it.effect.lowercase()}" }) { i ->
+                        s.zone = Zone.values()[i]
+                        s.disrupted = s.zone >= Zone.ORANGE
+                        changed()
+                    }
+                }
+                onChange {
+                    zone.text = "Zone: ${s.zone.label}"
+                    zone.backgroundTintList = android.content.res.ColorStateList.valueOf(s.zone.color)
                 }
             }
-
-            val minutes = GameData.activeGame.timerDuration
-            if (minutes > 0) {
-                GameData.activeGame.remainingMillis = minutes * 60 * 1000L
-            } else {
-                GameData.activeGame.remainingMillis = 0
-            }
-
-            GameData.activeGame.currentPhase = GameData.PHASE_PLANNING
-            GameData.saveGame(this)
-
-            startActivity(Intent(this, PlanningActivity::class.java))
-            finish()
+            stepper(R.drawable.ic_stress, "Stress", "Threshold ${game.threshold(n)}", get = { s.stress }) { s.stress = it }
+            stepper(R.drawable.ic_medal, "Medals and goods", get = { s.medals }) { s.medals = it }
+            check("Supply disrupted, 3 fewer orders", { s.disrupted }) { s.disrupted = it }
         }
-
-        findViewById<Button>(R.id.btnExit).setOnClickListener {
-            startActivity(Intent(this, MainActivity::class.java))
+        footer.button("Start planning", primary = true) {
+            currentFocus?.clearFocus()
+            game.collectIncome()
+            go(Phase.PLANNING)
         }
     }
 
-    private fun populateNationList() {
-        llContainer.removeAllViews()
-        nationCheckBoxes.clear()
-
-        for (nation in GameData.activeGame.nations) {
-            val cb = CheckBox(this)
-            val emoji = GameData.getNationEmoji(nation)
-
-            cb.text = "$emoji $nation"
-            cb.textSize = 18f
-            cb.setTextColor(Color.BLACK)
-
-            // Status laden (falls bereits gespeichert)
-            if (GameData.activeGame.disruptedNations.contains(nation)) {
-                cb.isChecked = true
-            }
-
-            // Wenn angehakt, färben wir den Text rot (als Warnung)
-            cb.setOnCheckedChangeListener { _, isChecked ->
-                if (isChecked) {
-                    cb.setTextColor(Color.RED)
-                    cb.text = "$emoji $nation (Disrupted)"
-                } else {
-                    cb.setTextColor(Color.BLACK)
-                    cb.text = "$emoji $nation"
-                }
-            }
-
-            // Initiale Farbe setzen
-            if (cb.isChecked) {
-                cb.setTextColor(Color.RED)
-                cb.text = "$emoji $nation (Disrupted)"
-            }
-
-            llContainer.addView(cb)
-            nationCheckBoxes[nation] = cb
-        }
-    }
-
-    override fun onPause() {
-        super.onPause()
-        // Status speichern beim Verlassen (Auto-Save)
-        GameData.activeGame.disruptedNations.clear()
-        for ((nation, checkBox) in nationCheckBoxes) {
-            if (checkBox.isChecked) {
-                GameData.activeGame.disruptedNations.add(nation)
-            }
-        }
-        GameData.saveGame(this)
-    }
-
-    override fun onBackPressed() {
-        startActivity(Intent(this, MainActivity::class.java))
+    private fun summary(n: Nation): String {
+        val s = game.state(n)
+        val income = if (s.zone >= Zone.RED) Res() else s.income
+        return "${(s.stock + income).rich}\n${s.zone.label}, stress ${s.stress} of ${game.threshold(n)}, ${game.maxOrders(n)} orders"
     }
 }
