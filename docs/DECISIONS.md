@@ -1,4 +1,4 @@
-# Decision log (versions 1.1 and 1.2)
+# Decision log (from version 1.1)
 
 For the next AI or developer. It says why the code is the way it is. Read the entry for your area before you change it, and add an entry in the same form when you decide something the code cannot show. Never delete an entry: mark it "replaced by D-xx".
 
@@ -43,7 +43,7 @@ Form: **Why** (reason), **Not chosen** (rejected options), **Where** (files), **
 
 - **D-24 English and German.** Every text is in `res/values` and `res/values-de`. German is written the Swiss way ("ss", never the sharp s). The app follows the language of the phone, the button "Language" switches (AppCompat per-app language, `res/xml/locales_config.xml`). Territory names and region codes stay as in the list. Marks such as `[oil]` must be in both files. German texts are longer: check new ones on a 360 dp wide screen. Tested on Android 16 only, Android 7 to 12 use the AppCompat backport and are **not tested**. **Replaced by D-27** for the list of languages, the rest still holds.
 - **D-25 Lint** (`lintDebug`) has no errors. The `PluralsCandidate` warnings left are on purpose: the number there is never 1 (unit points and stress thresholds are 2 or more, a nation has 3 orders or more, a civilian good costs 5) or the word does not change (lost, damaged, left, stress). Check again when you change one of these numbers. `Typos` is off for the German file because of the Swiss "ss".
-- **D-26 Open for the owner: the app icon** dates from version 1.0. Whether to replace it with an own drawing in the shapes and colours of D-01 is the owner's decision, so it was not changed. The owner then asked for an own logo modelled on the original. It is drawn as drafts first, the owner picks one.
+- **D-26 Open for the owner: the app icon** dates from version 1.0. Whether to replace it with an own drawing in the shapes and colours of D-01 is the owner's decision, so it was not changed. The owner then asked for an own logo modelled on the original. **Replaced by D-31.**
 
 ## Seven languages (1.3)
 
@@ -53,7 +53,11 @@ Form: **Why** (reason), **Not chosen** (rejected options), **Where** (files), **
 
 ## Navigation (1.4)
 
-- **D-30 Back is "<" left of the title**, on every screen but the start screen, at the owner's request. It replaces the "Back" buttons at the bottom, and a footer with no button left is hidden. In a game it goes to the phase before (Morale, Production, Summary), else to the list of games (economy, planning, movement). Planning and movement never go back a phase on purpose: orders are not changed after they are shown. The back gesture of the phone is unchanged. Where: `ScreenActivity.back()` and `hasBack`.
+- **D-30 Back is "<" left of the title**, on every screen but the start screen, at the owner's request. It replaces the "Back" buttons at the bottom, and a footer with no button left is hidden. In a game it goes to the phase before (Morale, Production, Summary), else to the list of games (economy, planning, movement). Planning and movement never go back a phase on purpose: orders are not changed after they are shown. The back gesture of the phone is unchanged. An empty subtitle is hidden, else the title would stand higher than the "<". Where: `ScreenActivity.back()` and `hasBack`.
+
+## App icon (1.4)
+
+- **D-31 The launcher icon is an own drawing:** a ring of seven nation fields around a globe, with the badge colours and emblems of the app, on navy. Why: the logo of the game was the icon from 1.0 to 1.3, against D-01. The owner asked for an own logo modelled on the original. So it keeps the idea (a round emblem of the nations around the world) and takes no artwork and no lettering from it. The nations run clockwise from the top, Allies before Axis. Not chosen: the seven badges standing around the globe (the second draft, the owner can still ask for it). Where: `tools/logo.py` draws everything (the vector for Android 8 and newer, the webp files for Android 7), so do not edit those files by hand. Keep the emblem within radius 33 of the 108 unit canvas, a launcher may cut off the rest. Check: run `python tools/logo.py`, `git diff` shows only what you meant to change.
 
 ## Verified facts
 
@@ -64,4 +68,6 @@ Form: **Why** (reason), **Not chosen** (rejected options), **Where** (files), **
 
 ## Test recipe
 
-`gradlew testDebugUnitTest assembleRelease lintDebug`, then on a device: new game, two full rounds, planning with a doubled command, turn the phone, leave and reopen the app during planning, a capture in the territory list, battle with chances and with dice, a raid, share and load a battle, free dice, then all screens once in German, the changed screens in every other language (Spanish and Italian have the longest words), and `adb logcat -d -b crash` must show no line of the app. Before a release also install it over the last released APK and check that the running game is unchanged. Shut the emulator down afterwards and look that no `qemu` process is left.
+Device details are in `docs/HANDOFF.md`.
+
+`gradlew testDebugUnitTest assembleRelease lintDebug`, then on a device: new game, two full rounds, planning with a doubled command, turn the phone, leave and reopen the app during planning, a capture in the territory list, battle with chances and with dice, a raid, share and load a battle, free dice, every "<" leads where D-30 says, then all screens once in German, the changed screens in every other language (Spanish and Italian have the longest words), and `adb logcat -d -b crash` must show no line of the app. Before a release also install it over the last released APK and check that the running game is unchanged. Shut the emulator down afterwards and look that no `qemu` process is left.
