@@ -1,20 +1,28 @@
 # War Room Companion App for Android (unofficial helper for War Room, 2nd Edition)
 
-This Android app replaces the paper planning pads of the board game War Room (2nd Edition). You plan movement orders on the phone, calculate the build costs in Oil, Iron and OSR, run a phase timer and fight out battles with their chances and with dice, and review past rounds. The app applies the special rules of each nation and scenario for you. It's a fan project, free, and works offline.
+This Android app replaces the paper planning pads of the board game War Room (2nd Edition). You plan movement orders on the phone, keep track of the territories and the income, calculate the build costs in Oil, Iron and OSR, run a phase timer, fight out battles and raids with their chances and with dice, and review past rounds. The app speaks English and German. The app applies the special rules of each nation and scenario for you. It's a fan project, free, and works offline.
 
 <table>
   <tr>
     <td><img src="docs/01-round-start.jpg" width="190" alt="War Room companion app: economy phase with all nations"></td>
     <td><img src="docs/02-orders.jpg" width="190" alt="Digital movement orders for War Room with a warning for a command used twice"></td>
     <td><img src="docs/03-production.jpg" width="190" alt="War Room production calculator with Oil, Iron and OSR"></td>
-    <td><img src="docs/04-battle.jpg" width="190" alt="War Room battle odds calculator"></td>
-    <td><img src="docs/05-dice.jpg" width="190" alt="War Room 12 sided dice roller"></td>
+    <td><img src="docs/06-territories.jpg" width="190" alt="War Room territory list with strategic value and income"></td>
   </tr>
   <tr>
     <td align="center"><sub>Round start</sub></td>
     <td align="center"><sub>Movement orders</sub></td>
     <td align="center"><sub>Production</sub></td>
+    <td align="center"><sub>Territories</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/04-battle.jpg" width="190" alt="War Room battle odds calculator"></td>
+    <td><img src="docs/07-raid.jpg" width="190" alt="War Room strategic bombing raid calculator"></td>
+    <td><img src="docs/05-dice.jpg" width="190" alt="War Room 12 sided dice roller"></td>
+  </tr>
+  <tr>
     <td align="center"><sub>Battle chances</sub></td>
+    <td align="center"><sub>Raid chances</sub></td>
     <td align="center"><sub>Dice table</sub></td>
   </tr>
 </table>
@@ -28,16 +36,20 @@ The [3-minute demo video](https://youtu.be/uJH_s1w5L-E) shows version 1.0.
 | Digital orders | You type orders on a key pad in the app. It accepts only regions that are on the map and warns you when a command has two orders. |
 | Scenarios | Global War, War in Europe, War in the Pacific, North Africa and Eastern Front. The app filters nations and unit limits for the scenario. |
 | Rules | The app applies the order limits, the morale zones, the turn order and the build limits of each nation. |
-| Battle chances | Enter both forces. The app simulates 5000 battles and shows the chances and the average losses. |
+| Territories | See who holds which territory. Capture one or mark it embattled, and the app works out income, stress and medals. |
+| Battle chances | Enter both forces. The app simulates 5000 battles and shows the chances and the average losses. It can also look for better stances for your side. |
+| Raids | Chances and dice for strategic bombing raids and convoy raids. |
+| Share a battle | Send a battle to a friend as a line of text. They copy it and press Load. |
 | Dice table | Throw the 12-sided combat dice with your finger. Fight a whole battle batch by batch, or roll a few dice. |
 | Production calculator | The app calculates build costs in Oil, Iron and OSR, also without a game. It blocks illegal builds, for example units with oil costs for China. |
 | Game management | A phase timer (0 to 60 minutes) and a history of past rounds. |
+| Languages | English and German. The app follows your phone, or you pick with the Language button. |
 | Standalone calculator | A separate tool for quick resource calculations. |
 
 ## How a game works with the app
 
 1. Create a new game. Enter a name, choose the scenario, set the timer per phase and add the nations.
-2. Start a round. Enter resources and morale if you want the app to track them.
+2. Start a round. The income comes from the territory list. Check resources and morale if you want the app to track them.
 3. Plan the movement. Each nation types its orders and its oil bid.
 4. Resolve the movement in turn order and mark each order.
 5. Enter the losses. The app works out stress and zone.
@@ -50,7 +62,9 @@ The [3-minute demo video](https://youtu.be/uJH_s1w5L-E) shows version 1.0.
 2. Open the file on your Android device (Android 7.0 or newer).
 3. If Android asks, allow the installation of apps from unknown sources.
 
-**Coming from version 1.0:** uninstall it first. Version 1.1 has a new signing key, so Android cannot update 1.0. Games saved in 1.0 are lost when you uninstall it.
+**Coming from version 1.1:** install the new file over the old app. Your games stay. A game that already runs keeps the income you typed. Tick "Income from the territory list" to use the list.
+
+**Coming from version 1.0:** uninstall it first. Version 1.1 and later use a new signing key, so Android cannot update 1.0. Games saved in 1.0 are lost when you uninstall it.
 
 ## Frequently asked questions
 

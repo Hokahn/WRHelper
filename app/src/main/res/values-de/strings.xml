@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- German as written in Switzerland: ss instead of sharp s. Game terms stay close to the English cards. -->
-<resources>
+<!-- German as written in Switzerland: ss instead of sharp s, so the spelling check is off. Game terms stay close to the English cards. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="Typos">
     <string name="app_subtitle">Inoffizieller Helfer für das Brettspiel</string>
     <string name="menu">Menü</string>
     <string name="ok">OK</string>
@@ -155,7 +155,7 @@
     <string name="status_open">Offen [open]</string>
     <string name="status_done">Erledigt [done]</string>
     <string name="status_cancelled">Gestrichen [cancel]</string>
-    <string name="turn_summary">Platz %1$d, Gebot %2$d [oil], %3$d von %4$d Befehlen erledigt</string>
+    <string name="turn_summary">Platz %1$d, Gebot %2$d [oil], Befehle erledigt: %3$d von %4$d</string>
     <string name="morale_hint">Trag die Verluste ein. Die App rechnet Stress und Zone aus.</string>
     <string name="lost_units">Verlorene Einheiten</string>
     <string name="points_each">%d Punkte</string>
@@ -209,7 +209,7 @@
     <string name="correct_owner">Nur den Besitzer korrigieren</string>
     <string name="new_owner">Neuer Besitzer</string>
     <string name="capture_stress">%1$s: +%2$d Stress</string>
-    <string name="capture_medals">%1$s: +%2$d Medaillen</string>
+    <string name="capture_medals">%1$s: Medaillen +%2$d</string>
     <string name="capital">Hauptstadt</string>
     <string name="no_territories">Keine Gebiete</string>
     <string name="land">Land</string>
@@ -217,7 +217,7 @@
     <string name="raid">Überfall</string>
     <string name="side_axis">Achse</string>
     <string name="side_allies">Alliierte</string>
-    <string name="side_units">%1$s (%2$d Einheiten)</string>
+    <string name="side_units">%1$s (%2$d)</string>
     <string name="stance_title">%1$s, %2$s</string>
     <string name="stance_offensive">offensiv</string>
     <string name="stance_defensive">defensiv</string>
@@ -228,8 +228,10 @@
     <string name="stance_strategic">strategisch</string>
     <string name="stance_escort">Eskorte</string>
     <string name="stance_surface">gegen Schiffe</string>
-    <string name="dice_both">"Luft %1$d  Haupt %2$d"</string>
-    <string name="dice_surface">Haupt %d</string>
+    <string name="dice_both">"Luft %1$d  Boden %2$d"</string>
+    <string name="dice_both_ships">"Luft %1$d  See %2$d"</string>
+    <string name="dice_surface">Boden %d</string>
+    <string name="dice_ships">See %d</string>
     <string name="allies_first">Alliierte sind zuerst in der Zugfolge</string>
     <string name="port_advantage">%s: Hafenvorteil</string>
     <string name="not_covered">Nicht berücksichtigt: Garnisonen, Truppentransporter, Verlust des Trägerjägers mit dem Träger.</string>
@@ -260,6 +262,7 @@
     <string name="suggestion_score">Zerstörte minus verlorene Stresspunkte: *%1$s* statt %2$s, gegen die eingetragene Aufstellung der anderen Seite.</string>
     <string name="use_stances">So aufstellen</string>
     <string name="already_best">Gegen die eingetragene Aufstellung der anderen Seite wurde nichts Besseres gefunden.</string>
+    <string name="bombers_kept">Strategische Bomber werden nicht umgestellt, sie sind für den Bombenangriff da.</string>
     <string name="share">Teilen</string>
     <string name="load">Laden</string>
     <string name="share_title">War-Room-Kampf: %s</string>
@@ -304,10 +307,8 @@
     <string name="die_white">Weiss</string>
     <string name="drag_hint">Auf dem Tisch ziehen und loslassen oder den Knopf drücken</string>
     <string name="roll">Würfeln</string>
-    <string name="roll_n">%d Würfel werfen</string>
     <string name="rolling">Würfel rollen</string>
-    <string name="who_rolls">%1$s: %2$d Würfel werfen</string>
-    <string name="who_assigns">%s: Treffer zuteilen</string>
+    <string name="who_assigns">%s, Treffer zuteilen</string>
     <string name="air_battle">Luftkampf</string>
     <string name="surface_battle">Hauptkampf</string>
     <string name="battle_over">Kampf vorbei</string>
@@ -321,10 +322,18 @@
     <string name="left_count">%d übrig</string>
     <string name="no_hits">Keine Treffer</string>
     <string name="subs_escaped">[ss] Abgetauchte U-Boote: %d</string>
-    <string name="repairs">Reparatur: je 1 Rohstoff für %d beschädigte Einheiten</string>
+    <string name="repairs">Reparatur: 1 Rohstoff je beschädigter Einheit (%d)</string>
     <string name="dice_table">Würfeltisch. Ziehen und loslassen zum Werfen.</string>
     <plurals name="hits">
         <item quantity="one">%d Treffer</item>
         <item quantity="other">%d Treffer</item>
+    </plurals>
+    <plurals name="roll_n">
+        <item quantity="one">%d Würfel werfen</item>
+        <item quantity="other">%d Würfel werfen</item>
+    </plurals>
+    <plurals name="who_rolls">
+        <item quantity="one">%1$s, %2$d Würfel werfen</item>
+        <item quantity="other">%1$s, %2$d Würfel werfen</item>
     </plurals>
 </resources>

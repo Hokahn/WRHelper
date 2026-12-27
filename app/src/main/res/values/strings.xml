@@ -156,7 +156,7 @@
     <string name="status_open">Open [open]</string>
     <string name="status_done">Done [done]</string>
     <string name="status_cancelled">Cancelled [cancel]</string>
-    <string name="turn_summary">Turn %1$d, bid %2$d [oil], %3$d of %4$d orders resolved</string>
+    <string name="turn_summary">Turn %1$d, bid %2$d [oil], orders resolved: %3$d of %4$d</string>
     <string name="morale_hint">Enter the losses. The app works out stress and zone.</string>
     <string name="lost_units">Lost units</string>
     <string name="points_each">%d points</string>
@@ -210,7 +210,7 @@
     <string name="correct_owner">Only correct the owner</string>
     <string name="new_owner">New owner</string>
     <string name="capture_stress">%1$s: +%2$d stress</string>
-    <string name="capture_medals">%1$s: +%2$d medals</string>
+    <string name="capture_medals">%1$s: medals +%2$d</string>
     <string name="capital">capital</string>
     <string name="no_territories">No territories</string>
     <string name="land">Land</string>
@@ -218,7 +218,7 @@
     <string name="raid">Raid</string>
     <string name="side_axis">Axis</string>
     <string name="side_allies">Allies</string>
-    <string name="side_units">%1$s (%2$d units)</string>
+    <string name="side_units">%1$s (%2$d)</string>
     <string name="stance_title">%1$s, %2$s</string>
     <string name="stance_offensive">offensive</string>
     <string name="stance_defensive">defensive</string>
@@ -230,7 +230,9 @@
     <string name="stance_escort">escort</string>
     <string name="stance_surface">surface</string>
     <string name="dice_both">"air %1$d  surface %2$d"</string>
+    <string name="dice_both_ships">"air %1$d  surface %2$d"</string>
     <string name="dice_surface">surface %d</string>
+    <string name="dice_ships">surface %d</string>
     <string name="allies_first">Allies are first in turn order</string>
     <string name="port_advantage">%s have port advantage</string>
     <string name="not_covered">Not covered: garrisons, troop transports, carrier losses of their fighter.</string>
@@ -261,6 +263,7 @@
     <string name="suggestion_score">Stress points destroyed minus lost: *%1$s* instead of %2$s, against the stances entered for the other side.</string>
     <string name="use_stances">Use these stances</string>
     <string name="already_best">No better stances found against the ones entered for the other side.</string>
+    <string name="bombers_kept">Strategic bombers are not switched, they are kept for the raid.</string>
     <string name="share">Share</string>
     <string name="load">Load</string>
     <string name="share_title">War Room battle: %s</string>
@@ -305,9 +308,7 @@
     <string name="die_white">White</string>
     <string name="drag_hint">Drag on the table or press the button</string>
     <string name="roll">Roll</string>
-    <string name="roll_n">Roll %d dice</string>
     <string name="rolling">Rolling</string>
-    <string name="who_rolls">%1$s roll %2$d dice</string>
     <string name="who_assigns">%s assign hits</string>
     <string name="air_battle">Air battle</string>
     <string name="surface_battle">Surface battle</string>
@@ -322,10 +323,18 @@
     <string name="left_count">%d left</string>
     <string name="no_hits">No hits</string>
     <string name="subs_escaped">[ss] Submarines escaped: %d</string>
-    <string name="repairs">Repairs: 1 resource for each of %d damaged units</string>
+    <string name="repairs">Repairs: 1 resource per damaged unit (%d)</string>
     <string name="dice_table">Dice table. Drag and let go to throw.</string>
     <plurals name="hits">
         <item quantity="one">%d hit</item>
         <item quantity="other">%d hits</item>
+    </plurals>
+    <plurals name="roll_n">
+        <item quantity="one">Roll %d die</item>
+        <item quantity="other">Roll %d dice</item>
+    </plurals>
+    <plurals name="who_rolls">
+        <item quantity="one">%1$s roll %2$d die</item>
+        <item quantity="other">%1$s roll %2$d dice</item>
     </plurals>
 </resources>
