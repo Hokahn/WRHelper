@@ -1,115 +1,39 @@
 package com.hokahn.warroom
 
-import android.content.Intent
-import android.os.Bundle
-import android.view.View
-import android.widget.*
-import androidx.appcompat.app.AppCompatActivity
+import android.widget.LinearLayout
 
-class ProductionSummaryActivity : AppCompatActivity() {
-
-    private lateinit var tvDetails: TextView
-    private lateinit var spinnerNation: Spinner
-    private lateinit var nationList: List<String>
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_production_summary)
-
-        GameData.activeGame.currentPhase = GameData.PHASE_PROD_SUMMARY
-        GameData.saveGame(this)
-
-        val tvTitle = findViewById<TextView>(R.id.tvSummaryTitle)
-        tvTitle.text = "SUMMARY - ROUND ${GameData.activeGame.round}"
-
-        tvDetails = findViewById(R.id.tvSummaryDetails)
-        spinnerNation = findViewById(R.id.spinnerNation)
-
-        nationList = GameData.activeGame.nations
-        val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, nationList)
-        spinnerNation.adapter = adapter
-
-        spinnerNation.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-            override fun onItemSelected(p0: AdapterView<*>?, p1: View?, pos: Int, p3: Long) {
-                showSummaryFor(nationList[pos])
-            }
-            override fun onNothingSelected(p0: AdapterView<*>?) {}
-        }
-
-        findViewById<Button>(R.id.btnBack).setOnClickListener { finish() }
-
-        findViewById<Button>(R.id.btnNextRound).setOnClickListener {
-            GameData.activeGame.pastRounds.add(GameData.activeGame.copy())
-            GameData.activeGame.round += 1
-
-            for (nation in GameData.activeGame.nations) {
-                val state = GameData.activeGame.getNation(nation)
-                state.oilBid = 0
-                state.oil = 0; state.iron = 0; state.osr = 0
-                state.tradeAction = "No Trade"
-                state.purchases.clear()
-                state.cgOil = 0; state.cgIron = 0; state.cgOsr = 0
-                for (i in 0 until 9) state.movements[i] = Pair("", "")
-            }
-
-            GameData.activeGame.currentPhase = GameData.PHASE_ROUND_START
-            GameData.saveGame(this)
-
-            Toast.makeText(this, "Round ${GameData.activeGame.round} started!", Toast.LENGTH_SHORT).show()
-            val intent = Intent(this, RoundStartActivity::class.java)
-            intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-            startActivity(intent)
+class ProductionSummaryActivity : GameActivity(Phase.SUMMARY) {
+    override fun fill() {
+        for (n in game.nations.keys) content.nationReport(this, game, n, orders = false)
+        footer.button("Back") { go(Phase.PRODUCTION) }
+        footer.button("Start round ${game.round + 1}", primary = true) {
+            game = game.nextRound()
+            GameData.activate(this, game)
+            go(Phase.ROUND_START)
         }
     }
+}
 
-    private fun showSummaryFor(nation: String) {
-        val state = GameData.activeGame.getNation(nation)
-        val nationEmoji = GameData.getNationEmoji(nation)
-        val sb = StringBuilder()
-
-        // Ressourcen berechnen
-        var oil = state.oil; var iron = state.iron; var osr = state.osr
-        if (state.tradeAction.startsWith("2 🛢️")) { oil -= 2; if(state.tradeAction.contains("3 🔩")) iron+=3 else osr+=5 }
-        else if (state.tradeAction.startsWith("3 🔩")) { iron -= 3; if(state.tradeAction.contains("2 🛢️")) oil+=2 else osr+=5 }
-        else if (state.tradeAction.startsWith("5 🌾")) { osr -= 5; if(state.tradeAction.contains("2 🛢️")) oil+=2 else iron+=3 }
-
-        oil -= state.cgOil; iron -= state.cgIron; osr -= state.cgOsr
-
-        for ((unit, count) in state.purchases) {
-            if (count > 0 && unit != "CG") {
-                val costs = GameData.unitCosts[unit]
-                if (costs != null) {
-                    oil -= costs.first * count
-                    iron -= costs.second * count
-                    osr -= costs.third * count
-                }
-            }
+/** The result of one nation in one round, for the summary and for the past rounds. */
+fun LinearLayout.nationReport(screen: ScreenActivity, game: GameState, n: Nation, orders: Boolean) = with(screen) {
+    val s = game.state(n)
+    card {
+        line {
+            icon(n.icon, 40)
+            text(17, bold = true) { n.label }
         }
-
-        sb.append("$nationEmoji $nation\n\n") // Titel mit Emoji
-
-        sb.append("REMAINING RESOURCES:\n")
-        sb.append("$oil 🛢️, $iron 🔩, $osr 🌾\n\n")
-
-        sb.append("TRADE: ${state.tradeAction}\n")
-        sb.append("PURCHASES:\n")
-        sb.append("----------------\n")
-
-        var hasBuys = false
-        for ((unit, count) in state.purchases) {
-            if (count > 0) {
-                val fullName = GameData.unitNames[unit] ?: unit
-                val emoji = if(unit == "CG") "" else GameData.getUnitCategoryEmoji(unit)
-                sb.append("• $count x $emoji $fullName\n")
-                hasBuys = true
-            }
+        if (orders) {
+            val given = s.orders.filter { !it.empty }
+            text { "Bid ${s.bid} [oil]" }
+            for (o in given) text { o.rich + if (o.status == OrderStatus.CANCELLED) " [cancel]" else "" }
         }
-        if (!hasBuys) sb.append("(None)\n")
-
-        if (state.purchases["CG"] ?: 0 > 0) {
-            sb.append("\nCG Payment: ${state.cgOil}🛢️ ${state.cgIron}🔩 ${state.cgOsr}🌾")
-        }
-
-        tvDetails.text = sb.toString()
+        val p = Rules.production(s)
+        val m = game.morale(n)
+        val bought = s.purchases.filterValues { it > 0 }.map { (u, count) -> "$count [${u.name.lowercase()}] ${u.label}" } +
+            if (p.goods > 0) listOf("${p.goods} [goods] Civilian goods") else emptyList()
+        text { if (bought.isEmpty()) "Nothing bought" else "Bought\n" + bought.joinToString("\n") }
+        if (s.trade != Trade.NONE) text { "Trade ${s.trade.label}" }
+        text { "Left  ${p.left.rich}" }
+        text(color = R.color.wr_muted) { "${m.zone.label} zone, stress ${m.stress}, ${m.medals + p.goods} [medal]" }
     }
 }
