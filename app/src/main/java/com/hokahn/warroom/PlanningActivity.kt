@@ -22,11 +22,11 @@ class PlanningActivity : GameActivity(Phase.PLANNING, secret = true) {
         val s = state
         content.nationTabs(game.nations.keys, { nation }, ::pick)
         content.line(8) {
-            text(18, 1f, bold = true) { nation.label }
-            if (nation == Nation.CHINA) text(color = R.color.wr_muted) { "No oil bid" }
+            text(18, 1f, bold = true) { getString(nation.label) }
+            if (nation == Nation.CHINA) text(color = R.color.wr_muted) { getString(R.string.no_oil_bid) }
             else line(weight = 1f) {
-                text(15) { if (s.bid > (s.stock + s.collected).oil && (s.stock + s.collected).total > 0) "[warning] Bid" else "Bid" }.setPadding(0, 0, dp(6), 0)
-                number(R.drawable.ic_oil, "Oil bid", 99, { s.bid }) { s.bid = it }
+                text(15) { getString(if (s.bid > (s.stock + s.collected).oil && (s.stock + s.collected).total > 0) R.string.bid_too_high else R.string.bid) }.setPadding(0, 0, dp(6), 0)
+                number(R.drawable.ic_oil, getString(R.string.oil_bid), 99, { s.bid }) { s.bid = it }
             }
         }
         val main = LinearLayout(this).also { it.orientation = if (landscape) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL; content.addView(it) }
@@ -36,23 +36,24 @@ class PlanningActivity : GameActivity(Phase.PLANNING, secret = true) {
         main.column(if (landscape) 1f else 0f) {
             val twice = text(16, color = R.color.wr_red, bold = true) {
                 Rules.duplicates(state.orders).entries.joinToString("\n") { (command, at) ->
-                    "[warning] Command $command has ${at.size} orders: " + at.joinToString(", ") { "${it + 1} to ${state.orders[it].region.ifEmpty { "?" }}" }
+                    val where = at.joinToString(", ") { getString(R.string.order_to, it + 1, state.orders[it].region.ifEmpty { "?" }) }
+                    getString(R.string.command_twice, command, at.size, where)
                 }
             }
             twice.accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
             onChange { twice.visibility = if (twice.text.isEmpty()) View.GONE else View.VISIBLE }
             keys()
         }
-        footer.button("Finish planning", primary = true) { confirm() }
+        footer.button(getString(R.string.finish_planning), primary = true) { confirm() }
     }
 
     private fun LinearLayout.order(i: Int) = column(1f) {
         (layoutParams as LinearLayout.LayoutParams).setMargins(dp(2), 0, dp(2), 0)
         background = box(getColor(R.color.wr_card), 8)
-        text(12, color = R.color.wr_muted) { "Order ${i + 1}" }.setPadding(dp(8), dp(4), 0, 0)
+        text(12, color = R.color.wr_muted) { getString(R.string.order_n, i + 1) }.setPadding(dp(8), dp(4), 0, 0)
         field(i, false)
         field(i, true)
-        val hint = text(12, color = R.color.wr_red) { Rules.orderHints(nation, state.orders)[i]?.takeUnless { i == slot }.orEmpty() }
+        val hint = text(12, color = R.color.wr_red) { Rules.orderHints(nation, state.orders)[i]?.takeUnless { i == slot }?.let { getString(it) }.orEmpty() }
         hint.setPadding(dp(6), 0, 0, dp(4))
     }
 
@@ -63,7 +64,7 @@ class PlanningActivity : GameActivity(Phase.PLANNING, secret = true) {
         tv.isSingleLine = true
         tv.setTextColor(getColor(R.color.wr_text))
         tv.setHintTextColor(getColor(R.color.wr_muted))
-        tv.hint = if (region) "Region" else "Command"
+        tv.hint = getString(if (region) R.string.region else R.string.command)
         tv.setOnClickListener { select(i, region) }
         addView(tv, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(40)).apply { setMargins(dp(4), 0, dp(4), 0) })
         onChange {
@@ -71,7 +72,7 @@ class PlanningActivity : GameActivity(Phase.PLANNING, secret = true) {
             val icon = if (region) Area.of(o.region)?.let { "[area_${it.name.lowercase()}]" } else CommandType.of(o.command)?.let { "[cmd_${it.name.lowercase()}]" }
             val value = if (region) o.region else o.command
             tv.text = rich(if (value.isEmpty()) "" else "${icon.orEmpty()} *$value*", 18)
-            tv.contentDescription = "Order ${i + 1} ${tv.hint} $value"
+            tv.contentDescription = getString(R.string.order_n, i + 1) + " ${tv.hint} $value"
             tv.background = if (i == slot && region == inRegion) box(Color.WHITE, 6, getColor(R.color.wr_navy)) else null
         }
     }
@@ -85,7 +86,7 @@ class PlanningActivity : GameActivity(Phase.PLANNING, secret = true) {
     }
 
     private fun LinearLayout.keys() {
-        fun LinearLayout.key(label: String, description: String = label, enabled: () -> Boolean = { true }, press: () -> Unit) {
+        fun LinearLayout.key(label: String, description: String = label, enabled: () -> Boolean = { true }, weight: Float = 1f, press: () -> Unit) {
             val b = Button(context, null, android.R.attr.borderlessButtonStyle)
             b.text = label
             b.isAllCaps = false
@@ -97,14 +98,15 @@ class PlanningActivity : GameActivity(Phase.PLANNING, secret = true) {
             b.minimumWidth = 0
             b.background = box(getColor(R.color.wr_navy), 8)
             b.setOnClickListener { press(); changed() }
-            addView(b, LinearLayout.LayoutParams(0, dp(46), 1f).apply { setMargins(dp(2), dp(2), dp(2), dp(2)) })
+            addView(b, LinearLayout.LayoutParams(0, dp(46), weight).apply { setMargins(dp(2), dp(2), dp(2), dp(2)) })
             onChange { b.isEnabled = enabled(); b.alpha = if (b.isEnabled) 1f else .35f }
         }
         fun LinearLayout.digits(range: Iterable<Int>) = range.forEach { d -> key("$d", enabled = { typed("$d") != null }) { typed("$d")?.let { o -> edit { o } } } }
-        line(8) { Area.values().filter { !it.sea }.forEach { a -> key("${a.prefix}", a.label, { allowed(a) }) { area(a) } } }
-        line { Area.values().filter { it.sea }.forEach { a -> key(a.start, a.label, { allowed(a) }) { area(a) } } }
-        line { digits(1..5); key("Del", "Delete last sign") { delete() } }
-        line { digits((6..9) + 0); key("Next") { next() } }
+        line(8) { Area.values().filter { !it.sea }.forEach { a -> key("${a.prefix}", getString(a.label), { allowed(a) }) { area(a) } } }
+        line { Area.values().filter { it.sea }.forEach { a -> key(a.start, getString(a.label), { allowed(a) }) { area(a) } } }
+        // The two word keys are wider, or the German "Weiter" breaks in two on a narrow phone.
+        line { digits(1..5); key(getString(R.string.key_del), getString(R.string.key_del_long), weight = 1.5f) { delete() } }
+        line { digits((6..9) + 0); key(getString(R.string.key_next), weight = 1.5f) { next() } }
     }
 
     private fun edit(change: (Order) -> Order) { state.orders[slot] = change(state.orders[slot]) }
@@ -137,10 +139,10 @@ class PlanningActivity : GameActivity(Phase.PLANNING, secret = true) {
     private fun confirm() {
         val notes = game.nations.keys.flatMap { n ->
             val s = game.state(n)
-            val hints = Rules.orderHints(n, s.orders).mapIndexedNotNull { i, hint -> hint?.let { "[warning] ${n.label}, order ${i + 1}: ${it.lowercase()}" } }
-            if (s.orders.all { it.empty }) listOf("[warning] ${n.label} has no orders") else hints
+            val hints = Rules.orderHints(n, s.orders).mapIndexedNotNull { i, hint -> hint?.let { getString(R.string.order_note, getString(n.label), i + 1, getString(it)) } }
+            if (s.orders.all { it.empty }) listOf(getString(R.string.no_orders_note, getString(n.label))) else hints
         }
-        ask("Finish planning", (notes + "Orders cannot be changed afterwards.").joinToString("\n"), "Finish") { finishPlanning() }
+        ask(getString(R.string.finish_planning), (notes + getString(R.string.orders_final)).joinToString("\n"), getString(R.string.finish)) { finishPlanning() }
     }
 
     private fun finishPlanning() {
