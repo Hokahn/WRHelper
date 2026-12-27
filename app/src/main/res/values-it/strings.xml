@@ -111,7 +111,7 @@
     <string name="use_map">Usa di nuovo la lista</string>
     <string name="red_zone">[warning] Zona rossa: nessuna entrata in questo round</string>
     <string name="morale">Morale</string>
-    <string name="zone_of">Zona di %s</string>
+    <string name="zone_of">Zona: %s</string>
     <string name="label_value">%1$s: %2$s</string>
     <string name="zone_button">Zona: %s</string>
     <string name="stress">Stress</string>
@@ -149,8 +149,8 @@
     <string name="go_to_morale">Vai al morale</string>
     <string name="continue_on">Continua</string>
     <string name="turn_place">Posizione nell\'ordine di turno</string>
-    <string name="move_up">Sposta su %s</string>
-    <string name="move_down">Sposta giù %s</string>
+    <string name="move_up">Sposta su: %s</string>
+    <string name="move_down">Sposta giù: %s</string>
     <string name="no_orders">Nessun ordine</string>
     <string name="status_open">In attesa [open]</string>
     <string name="status_done">Eseguito [done]</string>

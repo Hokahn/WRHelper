@@ -92,7 +92,7 @@
     <string name="choose_nation">Elige al menos una nación</string>
     <string name="save_failed">No se pudo guardar la partida. Revisa el espacio libre.</string>
     <string name="subtitle">%1$s, ronda %2$d</string>
-    <string name="pass_phone">Pasa el teléfono a %s</string>
+    <string name="pass_phone">Pasa el teléfono a: %s</string>
     <string name="other_side">El otro bando no debe ver esta pantalla.</string>
     <string name="show_named">Mostrar %s</string>
     <string name="past_rounds">Rondas anteriores</string>
@@ -111,7 +111,7 @@
     <string name="use_map">Volver a usar la lista</string>
     <string name="red_zone">[warning] Zona roja: sin ingresos esta ronda</string>
     <string name="morale">Moral</string>
-    <string name="zone_of">Zona de %s</string>
+    <string name="zone_of">Zona: %s</string>
     <string name="label_value">%1$s: %2$s</string>
     <string name="zone_button">Zona: %s</string>
     <string name="stress">Estrés</string>
@@ -134,7 +134,7 @@
     <string name="key_next">Sig.</string>
     <string name="finish_planning">Terminar planificación</string>
     <string name="order_note">[warning] %1$s, orden %2$d: %3$s</string>
-    <string name="no_orders_note">[warning] %s no tiene órdenes</string>
+    <string name="no_orders_note">[warning] %s: sin órdenes</string>
     <string name="orders_final">Después no se pueden cambiar las órdenes.</string>
     <string name="finish">Terminar</string>
     <string name="hint_command_missing">Falta el mando</string>
@@ -277,7 +277,7 @@
     <string name="loss_limit">Límite de pérdidas: lo que produce ahora el territorio</string>
     <string name="limit">Límite</string>
     <string name="pick_territory">Elegir territorio</string>
-    <string name="territory_of">Territorios de %s</string>
+    <string name="territory_of">Territorios: %s</string>
     <string name="coastal">Convoy costero, con límite de pérdidas</string>
     <string name="under_construction">Unidades en construcción allí</string>
     <string name="cons_yellow">Infantería, submarino</string>
