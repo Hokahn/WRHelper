@@ -100,6 +100,8 @@ The repository holds the full Android Studio project. Open the folder in Android
 gradlew assembleRelease
 ```
 
+To work on the code, start with `docs/HANDOFF.md`.
+
 ## Disclaimer
 
 This fan project has no connection to Nightingale Games. It helps gaming groups play faster, and the author shares it with the community for free. Feedback and bug reports are welcome.
