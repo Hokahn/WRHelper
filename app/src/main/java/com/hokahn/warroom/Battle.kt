@@ -6,13 +6,13 @@ import kotlin.math.min
 // Combat without Android code, checked by BattleTest. Sources and reasons: docs/DECISIONS.md
 
 /** The colours in the order in which hits are resolved. [faces] of the twelve sides show the colour. */
-enum class DieColor(val label: String, val faces: Int, val argb: Int) {
-    YELLOW("yellow", 4, 0xFFF2B91D.toInt()),
-    BLUE("blue", 3, 0xFF2F62C4.toInt()),
-    GREEN("green", 2, 0xFF3C9A50.toInt()),
-    RED("red", 1, 0xFFC8322B.toInt()),
-    BLACK("black", 1, 0xFF2A2A2A.toInt()),
-    WHITE("white", 1, 0xFFF6F3EA.toInt());
+enum class DieColor(val label: Int, val faces: Int, val argb: Int) {
+    YELLOW(R.string.die_yellow, 4, 0xFFF2B91D.toInt()),
+    BLUE(R.string.die_blue, 3, 0xFF2F62C4.toInt()),
+    GREEN(R.string.die_green, 2, 0xFF3C9A50.toInt()),
+    RED(R.string.die_red, 1, 0xFFC8322B.toInt()),
+    BLACK(R.string.die_black, 1, 0xFF2A2A2A.toInt()),
+    WHITE(R.string.die_white, 1, 0xFFF6F3EA.toInt());
 
     companion object {
         /** One entry per side of the die. */
@@ -21,27 +21,27 @@ enum class DieColor(val label: String, val faces: Int, val argb: Int) {
 }
 
 /** A row of the battle board. [air] and [surface] are dice per unit, [hits] is what one unit takes until it is gone. */
-enum class Stance(val unit: UnitType, val label: String, val sea: Boolean, val air: Int, val surface: Int, val hits: Int = 2) {
-    INF_OFFENSIVE(UnitType.INF, "offensive", false, 0, 2, 1),
-    INF_DEFENSIVE(UnitType.INF, "defensive", false, 0, 1),
-    ART_GROUND(UnitType.ART, "ground", false, 0, 2),
-    ART_AIR(UnitType.ART, "anti-air", false, 2, 1),
-    ARM_OFFENSIVE(UnitType.ARM, "offensive", false, 0, 4),
-    ARM_DEFENSIVE(UnitType.ARM, "defensive", false, 1, 2, 3),
-    FTR_GROUND(UnitType.FTR, "ground", false, 0, 3),
-    FTR_AIR(UnitType.FTR, "air", false, 3, 0),
-    BMR_GROUND(UnitType.BMR, "air/ground", false, 1, 4),
-    BMR_STRATEGIC(UnitType.BMR, "strategic", false, 1, 0),
-    SUB(UnitType.SS, "", true, 0, 2),
-    CR_OFFENSIVE(UnitType.CR, "offensive", true, 1, 3),
-    CR_ESCORT(UnitType.CR, "escort", true, 2, 2),
-    CV_OFFENSIVE(UnitType.CV, "offensive", true, 1, 2, 3),
-    CV_AIR(UnitType.CV, "anti-air", true, 2, 1, 3),
-    BB_OFFENSIVE(UnitType.BB, "offensive", true, 1, 4, 3),
-    BB_AIR(UnitType.BB, "anti-air", true, 2, 3, 3),
-    SEA_FTR_SURFACE(UnitType.FTR, "surface", true, 0, 3),
-    SEA_FTR_AIR(UnitType.FTR, "air", true, 3, 0),
-    SEA_BMR(UnitType.BMR, "", true, 1, 3);
+enum class Stance(val unit: UnitType, val label: Int, val sea: Boolean, val air: Int, val surface: Int, val hits: Int = 2) {
+    INF_OFFENSIVE(UnitType.INF, R.string.stance_offensive, false, 0, 2, 1),
+    INF_DEFENSIVE(UnitType.INF, R.string.stance_defensive, false, 0, 1),
+    ART_GROUND(UnitType.ART, R.string.stance_ground, false, 0, 2),
+    ART_AIR(UnitType.ART, R.string.stance_anti_air, false, 2, 1),
+    ARM_OFFENSIVE(UnitType.ARM, R.string.stance_offensive, false, 0, 4),
+    ARM_DEFENSIVE(UnitType.ARM, R.string.stance_defensive, false, 1, 2, 3),
+    FTR_GROUND(UnitType.FTR, R.string.stance_ground, false, 0, 3),
+    FTR_AIR(UnitType.FTR, R.string.stance_air, false, 3, 0),
+    BMR_GROUND(UnitType.BMR, R.string.stance_air_ground, false, 1, 4),
+    BMR_STRATEGIC(UnitType.BMR, R.string.stance_strategic, false, 1, 0),
+    SUB(UnitType.SS, 0, true, 0, 2),
+    CR_OFFENSIVE(UnitType.CR, R.string.stance_offensive, true, 1, 3),
+    CR_ESCORT(UnitType.CR, R.string.stance_escort, true, 2, 2),
+    CV_OFFENSIVE(UnitType.CV, R.string.stance_offensive, true, 1, 2, 3),
+    CV_AIR(UnitType.CV, R.string.stance_anti_air, true, 2, 1, 3),
+    BB_OFFENSIVE(UnitType.BB, R.string.stance_offensive, true, 1, 4, 3),
+    BB_AIR(UnitType.BB, R.string.stance_anti_air, true, 2, 3, 3),
+    SEA_FTR_SURFACE(UnitType.FTR, R.string.stance_surface, true, 0, 3),
+    SEA_FTR_AIR(UnitType.FTR, R.string.stance_air, true, 3, 0),
+    SEA_BMR(UnitType.BMR, 0, true, 1, 3);
 
     val flies = unit == UnitType.FTR || unit == UnitType.BMR
     val color = when (unit) {
@@ -50,7 +50,6 @@ enum class Stance(val unit: UnitType, val label: String, val sea: Boolean, val a
         UnitType.ARM, UnitType.FTR, UnitType.CV -> DieColor.GREEN
         else -> DieColor.RED
     }
-    val title = if (label.isEmpty()) unit.label else "${unit.label}, $label"
 }
 
 /** The units of one side. */
@@ -112,6 +111,10 @@ class Battle(units: List<Map<Stance, Int>>, private val first: Int, private val 
     /** What the last batch did. */
     val hits = mutableListOf<Hit>()
 
+    /** Dice have been thrown, so starting another battle would lose something. */
+    var started = false
+        private set
+
     init { start(Stage.AIR) }
 
     private fun start(next: Stage) {
@@ -133,6 +136,7 @@ class Battle(units: List<Map<Stance, Int>>, private val first: Int, private val 
 
     /** The result of throwing the dice of [turn]. */
     fun roll(result: List<DieColor>) {
+        started = true
         hits.clear()
         val misses = stage == Stage.SURFACE && turn!!.side == penalised
         pending += result.filter { !misses || it < DieColor.BLACK }.sorted()
@@ -198,10 +202,87 @@ class BattleSetup {
 
     fun battle() = Battle(units.map { side -> side.filter { it.key.sea == sea } }, first, port.map { it && sea })
     val ready get() = units.all { side -> side.any { it.key.sea == sea && it.value > 0 } }
+
+    fun copy() = BattleSetup().also { c ->
+        c.sea = sea
+        c.first = first
+        for (i in 0..1) {
+            c.port[i] = port[i]
+            c.units[i].putAll(units[i])
+        }
+    }
+
+    /** The battle as one line of text, to send and to read back. Stance names, so new stances do not break old codes. */
+    fun code() = (listOf("WR1", if (sea) "sea" else "land", "$first", port.joinToString("") { if (it) "1" else "0" }) +
+        units.map { side -> side.filter { it.key.sea == sea && it.value > 0 }.entries.joinToString(",") { "${it.key.name}:${it.value}" } }).joinToString(";")
+
+    companion object {
+        private val CODE = Regex("""WR1;[A-Za-z0-9_:,;]*""")
+
+        /** Finds a code in [text]. Null if there is none or if it is broken: no units are dropped in silence. */
+        fun parse(text: String): BattleSetup? {
+            val parts = CODE.find(text)?.value?.split(";") ?: return null
+            if (parts.size != 6 || parts[1] !in listOf("land", "sea") || parts[2] !in listOf("0", "1") || !parts[3].matches(Regex("[01]{2}"))) return null
+            val setup = BattleSetup()
+            setup.sea = parts[1] == "sea"
+            setup.first = parts[2].toInt()
+            for (i in 0..1) {
+                setup.port[i] = parts[3][i] == '1'
+                for (entry in parts[4 + i].split(",").filter { it.isNotEmpty() }) {
+                    val stance = Stance.values().find { it.sea == setup.sea && it.name == entry.substringBefore(":") } ?: return null
+                    val n = entry.substringAfter(":", "").toIntOrNull() ?: return null
+                    setup.units[i][stance] = n.coerceIn(0, Battle.MAX_DICE)
+                }
+            }
+            return setup
+        }
+    }
 }
 
 /** Result of many simulated battles: chances from 0 to 1 and averages per side. */
 class Odds(val onlyAxis: Double, val onlyAllies: Double, val both: Double, val nobody: Double, val lost: List<Map<UnitType, Double>>, val repairs: List<Double>)
+
+fun stressPoints(lost: Map<UnitType, Double>) = lost.entries.sumOf { it.key.points * it.value }
+
+/** Stress points the other side loses minus the own ones, on average. */
+fun Odds.trade(side: Int) = stressPoints(lost[1 - side]) - stressPoints(lost[side])
+
+/** Stances of one unit type that can stand in for each other. Strategic bombers stay where they are: they raid. */
+private val SPLITS = Stance.values().filter { it != Stance.BMR_STRATEGIC }.groupBy { it.sea to it.unit }.values.filter { it.size == 2 }
+
+/**
+ * The best way found to split the units of [side] over their stances, against the other side as entered.
+ * Tries every split of one unit type after the other until nothing gets better. All plans see the same dice.
+ */
+fun bestStances(setup: BattleSetup, side: Int, runs: Int = 600, cancelled: () -> Boolean = { false }): BattleSetup {
+    val plan = setup.copy()
+    val units = plan.units[side]
+    fun score() = odds({ plan.battle() }, runs, Random(1)).trade(side)
+    var best = score()
+    repeat(3) {
+        var better = false
+        for ((a, b) in SPLITS) {
+            val n = (units[a] ?: 0) + (units[b] ?: 0)
+            if (a.sea != plan.sea || n == 0) continue
+            var chosen = units[a] ?: 0
+            for (k in 0..n) {
+                if (cancelled()) return plan
+                units[a] = k
+                units[b] = n - k
+                val score = score()
+                if (score > best + 1e-9) {
+                    best = score
+                    chosen = k
+                    better = true
+                }
+            }
+            units[a] = chosen
+            units[b] = n - chosen
+        }
+        if (!better) return plan
+    }
+    return plan
+}
 
 fun odds(create: () -> Battle, runs: Int = 5000, random: Random = Random()): Odds {
     val left = IntArray(4)

@@ -52,12 +52,15 @@ class RulesTest {
 
     @Test fun orderHints() {
         assertEquals(listOf(null, null, null), hints("26" to "J5", "5" to "P-0", "11" to "A-5"))
-        assertEquals(listOf("Command used twice", "Command used twice"), hints("26" to "J5", "26" to "J6"))
-        assertEquals(listOf("Ships stay at sea"), hints("5" to "G1"))
-        assertEquals(listOf("No such region", "No such region", "No such region"), hints("26" to "J29", "27" to "J0", "28" to "A-20"))
-        assertEquals(listOf("Region missing", "Region missing", "Command missing", "Unknown command", null), hints("26" to "", "27" to "P-", "" to "J5", "10" to "J5", "" to ""))
+        assertEquals(listOf(R.string.hint_command_twice, R.string.hint_command_twice), hints("26" to "J5", "26" to "J6"))
+        assertEquals(listOf(R.string.hint_ships_sea), hints("5" to "G1"))
+        assertEquals(List(3) { R.string.hint_no_region }, hints("26" to "J29", "27" to "J0", "28" to "A-20"))
+        assertEquals(
+            listOf(R.string.hint_region_missing, R.string.hint_region_missing, R.string.hint_command_missing, R.string.hint_unknown_command, null),
+            hints("26" to "", "27" to "P-", "" to "J5", "10" to "J5", "" to "")
+        )
         assertEquals(listOf(null), hints("26" to "P-4"))
-        assertEquals(listOf("China has no sea transport"), hints("26" to "P-4", nation = Nation.CHINA))
+        assertEquals(listOf(R.string.hint_china_sea), hints("26" to "P-4", nation = Nation.CHINA))
     }
 
     @Test fun onlyRealNumbersCanBeTyped() {
@@ -88,9 +91,9 @@ class RulesTest {
         s.goodsPaid = Res(2, 2, 1)
         assertNull(Rules.production(s).problem); assertEquals(1, Rules.production(s).goods)
         s.purchases[UnitType.BB] = 1
-        assertEquals("Not enough resources", Rules.production(s).problem)
+        assertEquals(R.string.problem_short, Rules.production(s).problem)
         // 2 oil must exist before they can be traded away and back
-        assertEquals("Not enough for the trade", Rules.production(NationState().apply { stock = Res(1, 0, 9); trade = Trade.OIL_OSR }).problem)
+        assertEquals(R.string.problem_trade, Rules.production(NationState().apply { stock = Res(1, 0, 9); trade = Trade.OIL_OSR }).problem)
         assertFalse(Rules.mayTrade(Nation.CHINA, Scenario.GLOBAL)); assertFalse(Rules.mayTrade(Nation.USA, Scenario.EUROPE)); assertTrue(Rules.mayTrade(Nation.USA, Scenario.GLOBAL))
         assertEquals(listOf(UnitType.INF, UnitType.ART), UnitType.buyable.filter { Rules.canBuild(Nation.CHINA, it) })
     }
