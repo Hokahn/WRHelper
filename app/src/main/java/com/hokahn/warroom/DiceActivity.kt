@@ -115,7 +115,6 @@ class DiceActivity : ScreenActivity() {
             if (!view.waiting) { count = maxOf(1, it); prepare(); tray.thrown = emptyList(); view.invalidate() }
         }
         content.text(18, bold = true) { if (tray.thrown.isEmpty()) getString(R.string.drag_hint) else summary(tray.thrown) }
-        footer.button(getString(R.string.back)) { finish() }
         footer.button(getString(R.string.roll), primary = true) { view.throwDice() }
     }
 
@@ -139,7 +138,6 @@ class DiceActivity : ScreenActivity() {
             }
             if (damage.bombs > 0) text { getString(R.string.bomb_tokens, damage.bombs) }
         }
-        footer.button(getString(R.string.back)) { finish() }
         if (r.next > 0) footer.button(rollLabel(r.next), primary = true) { view.throwDice() }
     }
 
@@ -188,7 +186,6 @@ class DiceActivity : ScreenActivity() {
                 button(getString(R.string.label_value, side(i), getString(R.string.raid_with, bombers))) { BattleActivity.raidWith(bombers); finish() }
             }
         }
-        footer.button(getString(R.string.back)) { finish() }
         if (turn != null && die == null) footer.button(rollLabel(turn.dice), primary = true) { view.throwDice() }
     }
 }
