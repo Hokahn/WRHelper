@@ -86,7 +86,7 @@ class PlanningActivity : GameActivity(Phase.PLANNING, secret = true) {
     }
 
     private fun LinearLayout.keys() {
-        fun LinearLayout.key(label: String, description: String = label, enabled: () -> Boolean = { true }, press: () -> Unit) {
+        fun LinearLayout.key(label: String, description: String = label, enabled: () -> Boolean = { true }, weight: Float = 1f, press: () -> Unit) {
             val b = Button(context, null, android.R.attr.borderlessButtonStyle)
             b.text = label
             b.isAllCaps = false
@@ -98,14 +98,15 @@ class PlanningActivity : GameActivity(Phase.PLANNING, secret = true) {
             b.minimumWidth = 0
             b.background = box(getColor(R.color.wr_navy), 8)
             b.setOnClickListener { press(); changed() }
-            addView(b, LinearLayout.LayoutParams(0, dp(46), 1f).apply { setMargins(dp(2), dp(2), dp(2), dp(2)) })
+            addView(b, LinearLayout.LayoutParams(0, dp(46), weight).apply { setMargins(dp(2), dp(2), dp(2), dp(2)) })
             onChange { b.isEnabled = enabled(); b.alpha = if (b.isEnabled) 1f else .35f }
         }
         fun LinearLayout.digits(range: Iterable<Int>) = range.forEach { d -> key("$d", enabled = { typed("$d") != null }) { typed("$d")?.let { o -> edit { o } } } }
         line(8) { Area.values().filter { !it.sea }.forEach { a -> key("${a.prefix}", getString(a.label), { allowed(a) }) { area(a) } } }
         line { Area.values().filter { it.sea }.forEach { a -> key(a.start, getString(a.label), { allowed(a) }) { area(a) } } }
-        line { digits(1..5); key(getString(R.string.key_del), getString(R.string.key_del_long)) { delete() } }
-        line { digits((6..9) + 0); key(getString(R.string.key_next)) { next() } }
+        // The two word keys are wider, or the German "Weiter" breaks in two on a narrow phone.
+        line { digits(1..5); key(getString(R.string.key_del), getString(R.string.key_del_long), weight = 1.5f) { delete() } }
+        line { digits((6..9) + 0); key(getString(R.string.key_next), weight = 1.5f) { next() } }
     }
 
     private fun edit(change: (Order) -> Order) { state.orders[slot] = change(state.orders[slot]) }

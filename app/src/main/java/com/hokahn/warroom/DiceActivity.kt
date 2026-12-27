@@ -84,6 +84,8 @@ class DiceActivity : ScreenActivity() {
     private fun summary(colors: List<DieColor>) =
         DieColor.values().map { c -> c to colors.count { it == c } }.filter { it.second > 0 }.joinToString(", ") { "${it.second} ${getString(it.first.label)}" }
 
+    private fun rollLabel(dice: Int) = resources.getQuantityString(R.plurals.roll_n, dice, dice)
+
     private fun show(): Unit = build {
         val b = fight
         val r = bombing
@@ -92,6 +94,7 @@ class DiceActivity : ScreenActivity() {
             tray.thrown = emptyList()
             status.removeAllViews()
             status.text(18, bold = true) { getString(R.string.rolling) }
+            refresh()
         }, settled = ::read)
         view.waiting = tray.waiting || tray.table.rolling
         tray.waiting = false // handed to the view, or a later rebuild would read the same throw again
@@ -134,14 +137,14 @@ class DiceActivity : ScreenActivity() {
             if (damage.bombs > 0) text { getString(R.string.bomb_tokens, damage.bombs) }
         }
         footer.button(getString(R.string.back)) { finish() }
-        if (r.next > 0) footer.button(getString(R.string.roll_n, r.next), primary = true) { view.throwDice() }
+        if (r.next > 0) footer.button(rollLabel(r.next), primary = true) { view.throwDice() }
     }
 
     private fun battleBelow(b: Battle, status: LinearLayout) {
         val turn = b.turn
         val die = b.die
         if (turn != null) status.text(18, bold = true) {
-            val who = if (die == null) getString(R.string.who_rolls, side(turn.side), turn.dice) else getString(R.string.who_assigns, side(turn.side))
+            val who = if (die == null) resources.getQuantityString(R.plurals.who_rolls, turn.dice, side(turn.side), turn.dice) else getString(R.string.who_assigns, side(turn.side))
             getString(R.string.label_value, getString(if (b.stage == Battle.Stage.AIR) R.string.air_battle else R.string.surface_battle), who)
         } else status.text(18, bold = true) { getString(R.string.battle_over) }
         if (turn != null && b.stage == Battle.Stage.SURFACE && b.penalised == turn.side) status.text(14, color = R.color.wr_red) { getString(R.string.fewer_types) }
@@ -183,6 +186,6 @@ class DiceActivity : ScreenActivity() {
             }
         }
         footer.button(getString(R.string.back)) { finish() }
-        if (turn != null && die == null) footer.button(getString(R.string.roll_n, turn.dice), primary = true) { view.throwDice() }
+        if (turn != null && die == null) footer.button(rollLabel(turn.dice), primary = true) { view.throwDice() }
     }
 }

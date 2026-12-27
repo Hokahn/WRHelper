@@ -1,6 +1,6 @@
 # Notes for further development: War Room Helper
 
-Android app in Kotlin (package `com.hokahn.warroom`, minSdk 24). One activity per screen, all screens share `ScreenActivity`. Rules in `Rules.kt`, combat in `Battle.kt`, dice physics in `Dice.kt`, saved games in `GameData.kt`.
+Android app in Kotlin (package `com.hokahn.warroom`, minSdk 24). One activity per screen, all screens share `ScreenActivity`. Rules in `Rules.kt`, combat in `Battle.kt`, raids in `Raid.kt`, territory data in `Territories.kt`, dice physics in `Dice.kt`, saved games in `GameData.kt`. Texts are in `res/values` (English) and `res/values-de` (German), change both.
 
 **Read `docs/DECISIONS.md` before you change something, and add your decision there.** Tests: `gradlew testDebugUnitTest`.
 

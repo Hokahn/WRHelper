@@ -105,7 +105,10 @@ class BattleActivity : ScreenActivity() {
         content.card {
             for (st in Stance.values().filter { it.sea == s.sea }) stepper(
                 st.unit.icon, stanceTitle(st),
-                if (st.air > 0) getString(R.string.dice_both, st.air, st.surface) else getString(R.string.dice_surface, st.surface),
+                when {
+                    st.air == 0 -> getString(if (s.sea) R.string.dice_ships else R.string.dice_surface, st.surface)
+                    else -> getString(if (s.sea) R.string.dice_both_ships else R.string.dice_both, st.air, st.surface)
+                },
                 max = 30, get = { mine[st] ?: 0 }
             ) { mine[st] = it; edited() }
         }
@@ -198,6 +201,8 @@ class BattleActivity : ScreenActivity() {
                 text(color = R.color.wr_muted) { getString(R.string.suggestion_score, oneDecimal(after), oneDecimal(before)) }
                 line { button(getString(R.string.use_stances), primary = true) { setup = a.plan; edited(true) } }
             }
+            // The search does not count what a raid is worth, so it leaves these bombers alone and says so.
+            if (!a.plan.sea && (a.plan.units[a.side][Stance.BMR_STRATEGIC] ?: 0) > 0) text(14, color = R.color.wr_muted) { getString(R.string.bombers_kept) }
         }
     }
 
