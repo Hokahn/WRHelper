@@ -337,4 +337,5 @@
         <item quantity="one">%1$s roll %2$d die</item>
         <item quantity="other">%1$s roll %2$d dice</item>
     </plurals>
+    <bool name="lowercase_die_words">true</bool>
 </resources>

@@ -82,7 +82,10 @@ class DiceActivity : ScreenActivity() {
     }
 
     private fun summary(colors: List<DieColor>) =
-        DieColor.values().map { c -> c to colors.count { it == c } }.filter { it.second > 0 }.joinToString(", ") { "${it.second} ${getString(it.first.label)}" }
+        DieColor.values().map { c -> c to colors.count { it == c } }.filter { it.second > 0 }.joinToString(", ") { "${it.second} ${colorWord(it.first)}" }
+
+    /** "3 yellow" in the list, "3 Gelb" in German where nouns keep their capital. */
+    private fun colorWord(c: DieColor) = getString(c.label).let { if (resources.getBoolean(R.bool.lowercase_die_words)) it.lowercase() else it }
 
     private fun rollLabel(dice: Int) = resources.getQuantityString(R.plurals.roll_n, dice, dice)
 
