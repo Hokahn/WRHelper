@@ -1,0 +1,13 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="48" android:viewportHeight="48">
+    <path android:fillColor="#363F16" android:pathData="M1.5,24a22.5,22.5 0 1,0 45.0,0a22.5,22.5 0 1,0 -45.0,0z" />
+    <path android:fillColor="#76883A" android:pathData="M3,24a21,21 0 1,0 42,0a21,21 0 1,0 -42,0z" />
+    <group>
+        <clip-path android:pathData="M7,24a17,17 0 1,0 34,0a17,17 0 1,0 -34,0z" />
+        <path android:fillColor="#F7F4EA" android:pathData="M7,24a17,17 0 1,0 34,0a17,17 0 1,0 -34,0z" />
+        <path android:fillColor="#2E8B47" android:pathData="M5,5h13v38h-13z" />
+        <path android:fillColor="#C4281F" android:pathData="M30,5h13v38h-13z" />
+        <path android:fillColor="#24387C" android:pathData="M18.700,15h10.600v10c0,4 -2.500,6.500 -5.300,8c-2.800,-1.500 -5.300,-4 -5.300,-8z" />
+        <path android:fillColor="#C4281F" android:pathData="M20,16.300h8v8.700c0,3.200 -1.900,5.200 -4,6.500c-2.100,-1.300 -4,-3.300 -4,-6.500z" />
+        <path android:strokeColor="#F7F4EA" android:strokeWidth="2.4" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M24,16.500V31M20,22.500H28" />
+    </group>
+</vector>
