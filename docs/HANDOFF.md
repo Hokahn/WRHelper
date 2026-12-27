@@ -46,7 +46,7 @@ Tests are in `app/src/test/java/com/hokahn/warroom`.
 
 ## Build, test, release
 
-Needs JDK 17 or newer (the releases were built with 23), the Android SDK with platform 36, and `ANDROID_HOME` set to the SDK.
+Needs JDK 17 to 23 (the releases were built with 23, Gradle 8.13 does not run on newer ones), the Android SDK with platform 36, and `ANDROID_HOME` set to the SDK.
 
 ```
 gradlew testDebugUnitTest lintDebug assembleRelease
@@ -56,7 +56,7 @@ Lint must show no error. D-25 explains some of the warnings.
 
 1. Branch from `main`. Raise `versionCode` and `versionName` in `app/build.gradle.kts`.
 2. Run the command above. Commit before the build you release, the APK records the commit.
-3. Sign with the owner's key. It is outside the repository in `Documents/WarRoom-Schluessel`, alias `warroom`. The password is in that folder and goes nowhere else.
+3. Sign with the owner's key. It is outside the repository in `Documents/WarRoom-Schluessel`, alias `warroom`. Never print or commit the password.
 
 ```
 zipalign -f -p 4 app/build/outputs/apk/release/app-release-unsigned.apk aligned.apk
@@ -98,8 +98,8 @@ The repository has no automatic screen tests. Screens were checked on an emulato
 
 - Narrow phones (360 dp): on the planning screen "British Commonwealth" and its translations take two lines, and the digit keys end up under the footer until you scroll. Since 1.1, not fixed.
 - Not tested: Android 7 to 12, the Android 7 launcher icon on a device, and no native speaker has read es, fr, it, zh and ja. All developer tests ran on an emulator.
-- Not covered by the battle chances: see D-15 and D-20.
-- A running battle lives only in memory (D-23).
+- Battle chances leave out garrisons, troop transports, carrier fighters lost with their carrier and Quick Battle (D-15).
+- A running battle lives only in memory, closing the app ends it (D-23).
 - The territory list is not checked against the physical cards (D-18).
 - Releases 1.0 to 1.3 and the git history still hold the old icon, the logo of the game (D-31). Removing it rewrites history, ask the owner first.
 - Version 1.0 cannot be updated, its signing key is lost (D-04).
