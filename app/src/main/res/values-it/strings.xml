@@ -349,4 +349,5 @@
     <string name="start_hint">Tocca una nazione per controllarne il morale.</string>
     <string name="stress_of">stress %1$d di %2$d</string>
     <string name="order_count">%d ordini</string>
+    <string name="support">Sostienimi su Ko-fi</string>
 </resources>
