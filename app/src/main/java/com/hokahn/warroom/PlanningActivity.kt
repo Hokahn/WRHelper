@@ -26,7 +26,7 @@ class PlanningActivity : GameActivity(Phase.PLANNING, secret = true) {
             if (nation == Nation.CHINA) text(color = R.color.wr_muted) { getString(R.string.no_oil_bid) }
             else line(weight = 1f) {
                 text(15) { getString(if (s.bid > (s.stock + s.collected).oil && (s.stock + s.collected).total > 0) R.string.bid_too_high else R.string.bid) }.setPadding(0, 0, dp(6), 0)
-                number(R.drawable.ic_oil, getString(R.string.oil_bid), 99, { s.bid }) { s.bid = it }
+                number(R.drawable.ic_oil, getString(R.string.oil_bid), 99, get = { s.bid }) { s.bid = it }
             }
         }
         val main = LinearLayout(this).also { it.orientation = if (landscape) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL; content.addView(it) }

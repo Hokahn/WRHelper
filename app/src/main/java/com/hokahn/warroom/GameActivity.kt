@@ -53,8 +53,7 @@ abstract class GameActivity(private val phase: Phase, private val secret: Boolea
         content.card {
             setPadding(dp(16), dp(32), dp(16), dp(16))
             icon(nation.icon, 96)
-            text(20, bold = true) { getString(R.string.pass_phone, getString(nation.label)) }
-            text(color = R.color.wr_muted) { getString(R.string.other_side) }.setPadding(0, dp(4), 0, dp(16))
+            text(20, bold = true) { getString(R.string.pass_phone, getString(nation.label)) }.setPadding(0, 0, 0, dp(16))
             line { button(getString(R.string.show_named, getString(nation.label)), primary = true) { shownSide = nation.allied; show() } }
         }
     }

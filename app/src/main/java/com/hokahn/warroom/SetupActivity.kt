@@ -66,16 +66,13 @@ class SetupActivity : ScreenActivity() {
             content.heading(getString(R.string.parts_heading))
             content.card {
                 for (p in Part.values()) check(getString(p.label), { p in parts }) { if (it) parts += p else parts -= p }
-                val secrecy = column {
-                    check(getString(R.string.cover), { cover }) { cover = it }
-                    text(14, color = R.color.wr_muted) { getString(R.string.cover_hint) }
-                }
+                val secrecy = check(getString(R.string.cover), { cover }) { cover = it }
                 // only two sides on one phone have something to hide
                 onChange { secrecy.visibility = if (timed() && nations.any { it.allied } && nations.any { !it.allied }) View.VISIBLE else View.GONE }
             }
             val timer = content.column {
                 heading(getString(R.string.minutes_heading))
-                line { number(R.drawable.ic_timer, getString(R.string.minutes), 60, { minutes }) { minutes = it } }
+                line { number(R.drawable.ic_timer, getString(R.string.minutes), 60, getString(R.string.off), { minutes }) { minutes = it } }
             }
             onChange { timer.visibility = if (timed()) View.VISIBLE else View.GONE }
             footer.button(getString(R.string.create_game), primary = true) { start() }
@@ -88,7 +85,7 @@ class SetupActivity : ScreenActivity() {
     private fun start() {
         if (nations.isEmpty()) return Toast.makeText(this, R.string.choose_nation, Toast.LENGTH_SHORT).show()
         if (parts.isEmpty()) return Toast.makeText(this, R.string.choose_part, Toast.LENGTH_SHORT).show()
-        val game = GameState(GameData.newId(), name.text.toString().trim().ifEmpty { "War Room" }, scenario, minutes, nations.sorted(), parts.toSet(), cover)
+        val game = GameState(GameData.newId(), name.text.toString().trim().ifEmpty { getString(scenario.label) }, scenario, minutes, nations.sorted(), parts.toSet(), cover)
         GameData.activate(this, game)
         if (!GameData.save(this)) return Toast.makeText(this, R.string.save_failed, Toast.LENGTH_LONG).show()
         startActivity(Intent(this, game.phase.screen))

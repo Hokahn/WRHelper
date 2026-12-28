@@ -19,5 +19,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "WAR ROOM"
+rootProject.name = "WR Helper"
 include(":app")
