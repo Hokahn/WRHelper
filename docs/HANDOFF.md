@@ -4,7 +4,7 @@ For an AI or developer who takes over. Read this file, then `CLAUDE.md` (rules) 
 
 ## Now
 
-- Latest release: 1.9 (`versionCode` 11), see the releases page. `main` is the released state. Nothing is half done.
+- Latest release: 1.9.1 (`versionCode` 12), see the releases page. `main` is the released state. Nothing is half done.
 - The app is called WR Helper (D-36), the repository is `Hokahn/WRHelper`. The applicationId is `com.hokahn.wrhelper`, the Kotlin package keeps the old name.
 - The app is not on Google Play yet. Until it is, spend no effort on older versions: no update tests, no compatibility with saved games, no notes about updating. Test a fresh install only.
 - The app is a companion for the board game War Room (2nd edition): orders, territories, production, battles, raids, dice. One phone can run the whole game, or each player uses their own phone for their nations (D-43), so build nothing that assumes all nations are present. Offline, no permissions, Kotlin with classic Views, `minSdk` 24, seven languages.
