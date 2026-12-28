@@ -349,4 +349,5 @@
     <string name="start_hint">Toca una nación para revisar su moral.</string>
     <string name="stress_of">estrés %1$d de %2$d</string>
     <string name="order_count">%d órdenes</string>
+    <string name="support">Apóyame en Ko-fi</string>
 </resources>
