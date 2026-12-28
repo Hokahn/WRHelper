@@ -1,5 +1,6 @@
 package com.hokahn.warroom
 
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import android.content.Intent
 import android.graphics.Paint
 import android.net.Uri
@@ -65,7 +66,7 @@ class MainActivity : ScreenActivity() {
                 gravity = Gravity.CENTER
                 paintFlags = paintFlags or Paint.UNDERLINE_TEXT_FLAG
                 setOnClickListener {
-                    runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/Hokahn/WRHelper/blob/main/docs/play/privacy.md"))) }
+                    MaterialAlertDialogBuilder(this@MainActivity).setTitle(R.string.privacy).setMessage(R.string.privacy_text).setPositiveButton(android.R.string.ok, null).show()
                 }
             }
             content.text(12, color = R.color.wr_muted) { getString(R.string.unofficial) }.apply {

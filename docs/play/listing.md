@@ -23,7 +23,7 @@ WR Helper is an unofficial companion app for the board game War Room (2nd Editio
 
 Works offline. No account, no ads, no tracking. Seven languages.
 
-If you hold rights to the game and want something changed or removed, please open an issue at github.com/Hokahn/WRHelper.
+If you hold rights to the game and want something changed or removed, please write to the contact e-mail shown on Google Play.
 ```
 
 **Full description, German**
@@ -40,13 +40,13 @@ WR Helper ist eine inoffizielle Begleit-App zum Brettspiel War Room (2. Edition)
 
 Funktioniert offline. Kein Konto, keine Werbung, kein Tracking. Sieben Sprachen.
 
-Wer Rechte am Spiel hält und etwas geändert oder entfernt haben will, meldet sich unter github.com/Hokahn/WRHelper.
+Wer Rechte am Spiel hält und etwas geändert oder entfernt haben will, schreibt an die Kontakt-E-Mail bei Google Play.
 ```
 
 ## Settings in the Play Console
 
 - Category: Tools (or Entertainment). Free, no ads, no in-app purchases.
-- Privacy policy: `https://github.com/Hokahn/WRHelper/blob/main/docs/play/privacy.md`
+- Privacy policy: `https://apps.spiel-server.workers.dev/wrhelper`
 - Content rating: utility app. References to war (a strategy board game), no depicted violence, no gambling, no user content.
 - Data safety: no data collected or shared.
 - App access: everything works without sign-in.
