@@ -98,6 +98,7 @@ The repository has no automatic screen tests. Screens were checked on an emulato
 ## Open
 
 - The jobs of a running game cannot be changed (D-32).
+- A game without losses and morale and without income has no round start screen, so "Supply disrupted" cannot be set and all order slots show.
 - Narrow phones (360 dp): on the planning screen "British Commonwealth" and its translations take two lines, and the digit keys end up under the footer until you scroll. Since 1.1, not fixed.
 - Not tested: Android 7 to 12, the Android 7 launcher icon on a device, and no native speaker has read es, fr, it, zh and ja. All developer tests ran on an emulator.
 - Battle chances leave out garrisons, troop transports, carrier fighters lost with their carrier and Quick Battle (D-15).
