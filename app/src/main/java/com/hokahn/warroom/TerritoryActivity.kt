@@ -85,7 +85,7 @@ class TerritoryActivity : ScreenActivity() {
         choose(getString(R.string.new_owner), others.map { "[nation_${it.name.lowercase()}]  ${getString(it.label)}" }) { i ->
             val to = others[i]
             // What a capture changes, for the nations this phone keeps track of.
-            val effects = listOfNotNull(
+            val effects = if (!game.uses(Part.MORALE)) emptyList() else listOfNotNull(
                 if (from in game.nations) getString(R.string.capture_stress, getString(from.label), t.value) else null,
                 if (to in game.nations) getString(R.string.capture_medals, getString(to.label), game.medalsFor(t)) else null
             )

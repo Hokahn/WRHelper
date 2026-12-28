@@ -33,6 +33,8 @@ The [3-minute demo video](https://youtu.be/uJH_s1w5L-E) shows version 1.0.
 
 | Function | Description |
 | --- | --- |
+| Pick the jobs | Tick what the app takes over in a game: orders and movement, losses and morale, or income and buying units. It shows only those screens. |
+| Cover screen | It hides orders from the other side when the phone changes hands. Switch it off if you play both sides yourself. |
 | Digital orders | You type orders on a key pad in the app. It accepts only regions that are on the map and warns you when a command has two orders. |
 | Scenarios | Global War, War in Europe, War in the Pacific, North Africa and Eastern Front. The app filters nations and unit limits for the scenario. |
 | Rules | The app applies the order limits, the morale zones, the turn order and the build limits of each nation. |
@@ -48,7 +50,7 @@ The [3-minute demo video](https://youtu.be/uJH_s1w5L-E) shows version 1.0.
 
 ## How a game works with the app
 
-1. Create a new game. Enter a name, choose the scenario, set the timer per phase and add the nations.
+1. Create a new game. Enter a name, choose the scenario, add the nations and tick what the app should help with. Set the timer per phase. The app leaves out the steps below that you did not tick.
 2. Start a round. The income comes from the territory list. Check resources and morale if you want the app to track them.
 3. Plan the movement. Each nation types its orders and its oil bid.
 4. Resolve the movement in turn order and mark each order.

@@ -21,7 +21,7 @@ class MainActivity : ScreenActivity() {
                     val open = line(weight = 1f) {
                         column(1f) {
                             text(18, bold = true) { g.name }
-                            text(15, color = R.color.wr_muted) { getString(R.string.game_line, getString(g.scenario.label), g.round, getString(g.phase.label)) }
+                            text(15, color = R.color.wr_muted) { getString(R.string.game_line, getString(g.scenario.label), g.round, getString(g.label(g.phase))) }
                             text(20) { g.nations.keys.joinToString(" ") { "[nation_${it.name.lowercase()}]" } }
                         }
                     }
