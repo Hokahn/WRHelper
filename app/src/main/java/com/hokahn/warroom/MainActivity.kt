@@ -25,7 +25,13 @@ class MainActivity : ScreenActivity() {
                     val open = line(weight = 1f) {
                         column(1f) {
                             text(18, bold = true) { g.name }
-                            text(15, color = R.color.wr_muted) { getString(R.string.game_line, getString(g.scenario.label), g.round, getString(g.label(g.phase))) }
+                            text(15, color = R.color.wr_muted) {
+                                val scenario = getString(g.scenario.label)
+                                val phase = getString(g.label(g.phase))
+                                // an unnamed game is called like its scenario, which then need not be said twice
+                                if (g.name != scenario) getString(R.string.game_line, scenario, g.round, phase)
+                                else getString(R.string.label_value, getString(R.string.round_n, g.round), phase)
+                            }
                             text(20) { g.nations.keys.joinToString(" ") { "[nation_${it.name.lowercase()}]" } }
                         }
                     }
