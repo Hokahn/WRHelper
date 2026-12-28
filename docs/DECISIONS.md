@@ -80,3 +80,8 @@ Form: **Why** (reason), **Not chosen** (rejected options), **Where** (files), **
 Device details are in `docs/HANDOFF.md`.
 
 `gradlew testDebugUnitTest assembleRelease lintDebug`, then on a device: new game, two full rounds, a game with only one job ticked into round 2, planning with a doubled command, turn the phone, leave and reopen the app during planning, a capture in the territory list, battle with chances and with dice, a raid, share and load a battle, free dice, every "<" leads where D-30 says, then all screens once in German, the changed screens in every other language (Spanish and Italian have the longest words), and `adb logcat -d -b crash` must show no line of the app. Before a release also install it over the last released APK and check that the running game is unchanged. Shut the emulator down afterwards and look that no `qemu` process is left.
+
+## Texts and name (1.7)
+
+- **D-35 A text says only what the screen cannot show.** The owner: users are not slow, the screen has to explain itself. No line that says where to tap or what the app does, headings are one or two words. Costs, rule facts, the limits of a calculation and warnings before something is lost stay. A row that opens something shows an arrow, an empty time limit says "off". Where: `res/values*`, `TerritoryActivity`, `SetupActivity`.
+- **D-36 The app is called WR Helper** (the owner, because War Room is a trademark). War Room appears only where a text describes the game. The applicationId `com.hokahn.wrhelper` can still change until the first upload to Google Play, after that never. The Kotlin package, the signing alias and the repository keep the old name for now.
