@@ -5,11 +5,6 @@ import android.content.res.ColorStateList
 import android.view.View
 
 class RoundStartActivity : GameActivity(Phase.ROUND_START) {
-    override fun onResume() {
-        super.onResume()
-        refresh() // territories may have changed hands
-    }
-
     override fun fill() {
         val economy = game.uses(Part.PRODUCTION)
         val morale = game.uses(Part.MORALE)

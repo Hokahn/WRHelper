@@ -1,5 +1,6 @@
 package com.hokahn.warroom
 
+import android.content.Intent
 import android.graphics.Color
 import android.view.Gravity
 import android.view.View
@@ -7,6 +8,7 @@ import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.appcompat.app.AlertDialog
 
 /**
  * Orders are typed on an own key pad. The system keyboard covered the last row of orders and the button below.
@@ -15,6 +17,7 @@ import android.widget.TextView
 class PlanningActivity : GameActivity(Phase.PLANNING, secret = true) {
     private var slot = 0
     private var inRegion = false
+    private var dialog: AlertDialog? = null
 
     override fun fill() {
         slot = 0
@@ -142,15 +145,24 @@ class PlanningActivity : GameActivity(Phase.PLANNING, secret = true) {
             val hints = Rules.orderHints(n, s.orders).mapIndexedNotNull { i, hint -> hint?.let { getString(R.string.order_note, getString(n.label), i + 1, getString(it)) } }
             if (s.orders.all { it.empty }) listOf(getString(R.string.no_orders_note, getString(n.label))) else hints
         }
-        ask(getString(R.string.finish_planning), (notes + getString(R.string.orders_final)).joinToString("\n"), getString(R.string.finish)) { finishPlanning() }
+        // China has no oil to bid with.
+        val bid = listOfNotNull(getString(R.string.bid_question).takeIf { game.nations.keys.any { it != Nation.CHINA } })
+        val last = "*" + getString(R.string.orders_final) + "*"
+        // Two windows: after the second one there is no way back to the orders.
+        dialog = ask(getString(R.string.finish_planning), (notes + bid + last).joinToString("\n"), getString(R.string.finish)) {
+            dialog = ask(getString(R.string.really_finish), last, getString(R.string.finish)) { finishPlanning() }
+        }
     }
 
     private fun finishPlanning() {
+        if (game.phase != Phase.PLANNING) return // the timer and a window can both end up here
+        dialog?.dismiss()
         currentFocus?.clearFocus()
         // Orders beyond the limit can remain if the limit was lowered on the round start screen.
         game.nations.forEach { (n, s) -> for (i in game.maxOrders(n) until Rules.SLOTS) s.orders[i] = Order() }
         game.drawTurnOrder()
         go(Phase.MOVEMENT)
+        startActivity(Intent(this, PlanningDoneActivity::class.java))
     }
 
     override fun timeUp() = finishPlanning()

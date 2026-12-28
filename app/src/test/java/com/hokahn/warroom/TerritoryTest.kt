@@ -97,4 +97,33 @@ class TerritoryTest {
         assertEquals(Nation.GERMANY, back.owner(card("R1")))
         assertEquals(Res(2, 2, 2), back.income(Nation.SOVIET))
     }
+
+    @Test fun undoTakesBackACaptureAndKeepsLaterCorrections() {
+        val g = GameState("id", "g", Scenario.GLOBAL, 0, listOf(Nation.SOVIET, Nation.GERMANY))
+        val t = card("R1")
+        g.setEmbattled(t, Res(1, 0, 0))
+        g.give(t, Nation.GERMANY, captured = true)
+        g.state(Nation.SOVIET).otherStress += 2 // typed on the morale screen afterwards
+        g.undo()
+        assertEquals(Nation.SOVIET, g.owner(t))
+        assertEquals(Res(1, 0, 0), g.embattled["R1"])
+        assertEquals(2, g.state(Nation.SOVIET).otherStress)
+        assertEquals(0, g.state(Nation.GERMANY).medalsWon)
+        g.undo()
+        assertNull(g.embattled["R1"])
+        assertTrue(g.changes.isEmpty())
+        g.undo() // nothing left: no effect
+        assertEquals(Nation.SOVIET, g.owner(t))
+    }
+
+    @Test fun undoIsSavedAndEndsWithTheRound() {
+        val g = GameState("id", "g", Scenario.GLOBAL, 0, listOf(Nation.SOVIET))
+        g.setEmbattled(card("R1"), Res())
+        g.give(card("R12"), Nation.CHINA, captured = false)
+        g.setEmbattled(card("R1"), Res()) // no change, so nothing to take back
+        assertEquals(2, g.changes.size)
+        val back = GameState.fromJson(JSONObject(g.toJson().toString()))
+        assertEquals(g.changes, back.changes)
+        assertTrue(back.nextRound().changes.isEmpty())
+    }
 }

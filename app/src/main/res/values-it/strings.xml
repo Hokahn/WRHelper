@@ -134,6 +134,9 @@
     <string name="order_note">[warning] %1$s, ordine %2$d: %3$s</string>
     <string name="no_orders_note">[warning] %s: nessun ordine</string>
     <string name="orders_final">Dopo non si possono più cambiare gli ordini.</string>
+    <string name="bid_question">[warning] Offerta di petrolio fatta?</string>
+    <string name="really_finish">Terminare davvero?</string>
+    <string name="planning_finished">Pianificazione conclusa</string>
     <string name="finish">Termina</string>
     <string name="hint_command_missing">Manca il comando</string>
     <string name="hint_unknown_command">Comando sconosciuto</string>
@@ -169,6 +172,7 @@
     <string name="not_finished">La produzione non è terminata</string>
     <string name="time_up">Tempo scaduto</string>
     <string name="before_trade">Prima dello scambio</string>
+    <string name="repairs_heading">Riparazioni</string>
     <string name="available">Disponibili</string>
     <string name="stock_line">Scorte %s</string>
     <string name="income_line">Entrate %s</string>
@@ -200,6 +204,8 @@
     <string name="no_longer_embattled">Non più conteso</string>
     <string name="captured">Conquistato in battaglia</string>
     <string name="correct_owner">Correggi solo il proprietario</string>
+    <string name="undo_change">Annulla: %s</string>
+    <string name="search">Cerca</string>
     <string name="new_owner">Nuovo proprietario</string>
     <string name="capture_stress">%1$s: +%2$d stress</string>
     <string name="capture_medals">%1$s: medaglie +%2$d</string>
