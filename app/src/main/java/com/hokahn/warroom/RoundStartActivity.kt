@@ -13,7 +13,6 @@ class RoundStartActivity : GameActivity(Phase.ROUND_START) {
     override fun fill() {
         val economy = game.uses(Part.PRODUCTION)
         val morale = game.uses(Part.MORALE)
-        content.text(15, color = R.color.wr_muted) { getString(if (economy) R.string.economy_hint else R.string.start_hint) }.setPadding(0, 0, 0, dp(8))
         if (economy) content.check(getString(R.string.from_map), { game.fromMap }) { currentFocus?.clearFocus(); game.useMap(it) }
         content.nationCards(game.nations.keys.toList(), ::summary) { n ->
             val s = game.state(n)

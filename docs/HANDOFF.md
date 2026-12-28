@@ -4,7 +4,9 @@ For an AI or developer who takes over. Read this file, then `CLAUDE.md` (rules) 
 
 ## Now
 
-- Latest release: 1.6 (`versionCode` 7), see the releases page. `main` is the released state. Nothing is half done.
+- Latest release: 1.7 (`versionCode` 8), see the releases page. `main` is the released state. Nothing is half done.
+- The app is called WR Helper (D-36). The applicationId is `com.hokahn.wrhelper`, the Kotlin package and the repository keep the old name.
+- The app is not on Google Play yet. Until it is, spend no effort on older versions: no update tests, no compatibility with saved games, no notes about updating. Test a fresh install only.
 - The app is a companion for the board game War Room (2nd edition): orders, territories, production, battles, raids, dice. Offline, no permissions, Kotlin with classic Views, `minSdk` 24, seven languages.
 
 ## The owner
@@ -38,11 +40,11 @@ Tests are in `app/src/test/java/com/hokahn/warroom`.
 
 ## Common changes
 
-- **A text:** add it to all seven `app/src/main/res/values*/strings.xml`. `TranslationTest` fails on a missing key, icon mark or placeholder. See D-27 and D-28.
+- **A text:** say only what the screen cannot show (D-35). Add it to all seven `app/src/main/res/values*/strings.xml`. `TranslationTest` fails on a missing key, icon mark or placeholder. See D-27 and D-28.
 - **An icon inside a text:** a vector drawable and a line in `ICONS` in `ScreenActivity.kt`, then write `[name]` in the text.
 - **A screen:** extend `ScreenActivity`, add it to `AndroidManifest.xml`, fill it inside `build { }`. "<" comes by itself and calls `back()`. Override `back()` if it must lead elsewhere (D-30).
 - **A screen of a round:** add it to `Phase` with its `parts` (`GameData.kt`) and to `PartsTest.kt` (D-32).
-- **A saved value:** read it with a default in `fromJson` (`GameData.kt`), games saved by older versions must still open.
+- **A saved value:** write it in `toJson` and read it in `fromJson` (`GameData.kt`).
 - **The launcher icon:** change and run `tools/logo.py` (D-31).
 
 ## Build, test, release
@@ -61,24 +63,23 @@ Lint must show no error. D-25 explains some of the warnings.
 
 ```
 zipalign -f -p 4 app/build/outputs/apk/release/app-release-unsigned.apk aligned.apk
-apksigner sign --ks release.keystore --ks-key-alias warroom --ks-pass file:PASSWORD_FILE --out WarRoomHelper.apk aligned.apk
-apksigner verify --print-certs WarRoomHelper.apk
+apksigner sign --ks release.keystore --ks-key-alias warroom --ks-pass file:PASSWORD_FILE --out WRHelper.apk aligned.apk
+apksigner verify --print-certs WRHelper.apk
 ```
 
 4. The certificate SHA-256 must be `0090c32009ca931c49a6314faa7b1e1fb7734394d71d30973e10901fa684f8d5`. With another key nobody can update.
 5. Look for private data in the diff and in the APK: names, e-mail addresses, local paths, keys. A hit for "gmail" in `classes.dex` is the public list of web address endings. Pictures carry no metadata.
-6. Pull request, merge commit, then `gh release create vX.Y WarRoomHelper.apk`. Download the file again and compare the hash.
+6. Pull request, merge commit, then `gh release create vX.Y WRHelper.apk`. Download the file again and compare the hash.
 
 ## Test on a device
 
 The repository has no automatic screen tests. Screens were checked on an emulator (API 36, 1080 x 2400), driven with `adb`. Start it with a time limit and shut it down afterwards.
 
 - Density 420 is 411 dp wide, like the owner's phone. Density 480 is 360 dp, the narrowest case to check.
-- `adb shell cmd locale set-app-locales com.hokahn.warroom --locales es` switches the language (Android 13 and newer).
+- `adb shell cmd locale set-app-locales com.hokahn.wrhelper --locales es` switches the language (Android 13 and newer).
 - `adb shell uiautomator dump` lists the views. Title bar ids: `btnBack`, `tvTitle`, `tvSubtitle`, `tvTimer`, `btnMenu`.
 - After starting the emulator wait for `sys.boot_completed` before you install.
 - `run-as` does not work on a release build, read the screen instead of the save files.
-- Check the update path: install the last released APK, start a game, `adb install -r` the new one, the game must still open.
 - At the end `adb logcat -d -b crash` shows no line of the app.
 
 ## Readme pictures
@@ -105,7 +106,7 @@ The repository has no automatic screen tests. Screens were checked on an emulato
 - A running battle lives only in memory, closing the app ends it (D-23).
 - The territory list is not checked against the physical cards (D-18).
 - Releases 1.0 to 1.3 and the git history still hold the old icon, the logo of the game (D-31). Removing it rewrites history, ask the owner first.
-- Version 1.0 cannot be updated, its signing key is lost (D-04).
+- The repository is still named `WarRoomHelper` and the signing alias `warroom`. Rename the repository only when the owner says so.
 
 ## Game facts
 

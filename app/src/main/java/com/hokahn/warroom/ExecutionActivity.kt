@@ -5,7 +5,6 @@ import android.widget.LinearLayout
 
 class ExecutionActivity : GameActivity(Phase.MOVEMENT) {
     override fun fill() {
-        content.text(15, color = R.color.wr_muted) { getString(R.string.movement_hint) }.setPadding(0, 0, 0, dp(8))
         content.nationCards(game.turnOrder, ::summary) { n ->
             val s = game.state(n)
             line {
