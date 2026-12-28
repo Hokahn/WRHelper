@@ -120,7 +120,6 @@
     <string name="medals_goods">Medals and goods</string>
     <string name="disrupted">Supply disrupted, 3 fewer orders</string>
     <string name="start_planning">Start planning</string>
-    <string name="economy_summary">%1$s, stress %2$d of %3$d, %4$d orders</string>
     <string name="no_oil_bid">No oil bid</string>
     <string name="bid">Bid</string>
     <string name="bid_too_high">[warning] Bid</string>
@@ -338,4 +337,15 @@
         <item quantity="other">%1$s roll %2$d dice</item>
     </plurals>
     <bool name="lowercase_die_words">true</bool>
+    <string name="parts_heading">The app helps with</string>
+    <string name="part_orders">Orders and movement</string>
+    <string name="part_morale">Losses and morale</string>
+    <string name="part_production">Income and buying units</string>
+    <string name="cover">Cover screen when the phone changes sides</string>
+    <string name="cover_hint">Turn this off if you play both sides yourself.</string>
+    <string name="choose_part">Choose what the app helps with</string>
+    <string name="phase_start">Round start</string>
+    <string name="start_hint">Tap a nation to check its morale.</string>
+    <string name="stress_of">stress %1$d of %2$d</string>
+    <string name="order_count">%d orders</string>
 </resources>

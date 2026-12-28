@@ -119,7 +119,6 @@
     <string name="medals_goods">Médailles et biens</string>
     <string name="disrupted">Ravitaillement perturbé, 3 ordres en moins</string>
     <string name="start_planning">Commencer la planification</string>
-    <string name="economy_summary">%1$s, stress %2$d sur %3$d, %4$d ordres</string>
     <string name="no_oil_bid">Pas d\'enchère de pétrole</string>
     <string name="bid">Enchère</string>
     <string name="bid_too_high">[warning] Enchère</string>
@@ -339,4 +338,15 @@
         <item quantity="many">%1$s, lancer %2$d dés</item>
         <item quantity="other">%1$s, lancer %2$d dés</item>
     </plurals>
+    <string name="parts_heading">L\'application aide pour</string>
+    <string name="part_orders">Ordres et mouvement</string>
+    <string name="part_morale">Pertes et moral</string>
+    <string name="part_production">Revenus et achat d\'unités</string>
+    <string name="cover">Masquer l\'écran quand le téléphone change de camp</string>
+    <string name="cover_hint">Désactivez si vous jouez vous-même les deux camps.</string>
+    <string name="choose_part">Choisissez ce que l\'application doit faire</string>
+    <string name="phase_start">Début de manche</string>
+    <string name="start_hint">Touchez une nation pour vérifier son moral.</string>
+    <string name="stress_of">stress %1$d sur %2$d</string>
+    <string name="order_count">%d ordres</string>
 </resources>

@@ -119,7 +119,6 @@
     <string name="medals_goods">Medaglie e beni</string>
     <string name="disrupted">Rifornimenti interrotti, 3 ordini in meno</string>
     <string name="start_planning">Inizia la pianificazione</string>
-    <string name="economy_summary">%1$s, stress %2$d di %3$d, %4$d ordini</string>
     <string name="no_oil_bid">Nessuna offerta di petrolio</string>
     <string name="bid">Offerta</string>
     <string name="bid_too_high">[warning] Offerta</string>
@@ -339,4 +338,15 @@
         <item quantity="many">%1$s, tirare %2$d dadi</item>
         <item quantity="other">%1$s, tirare %2$d dadi</item>
     </plurals>
+    <string name="parts_heading">L\'app aiuta con</string>
+    <string name="part_orders">Ordini e movimento</string>
+    <string name="part_morale">Perdite e morale</string>
+    <string name="part_production">Entrate e acquisto di unità</string>
+    <string name="cover">Copri lo schermo quando il telefono passa all\'altra parte</string>
+    <string name="cover_hint">Disattiva se giochi tu entrambe le parti.</string>
+    <string name="choose_part">Scegli in cosa ti aiuta l\'app</string>
+    <string name="phase_start">Inizio del round</string>
+    <string name="start_hint">Tocca una nazione per controllarne il morale.</string>
+    <string name="stress_of">stress %1$d di %2$d</string>
+    <string name="order_count">%d ordini</string>
 </resources>
