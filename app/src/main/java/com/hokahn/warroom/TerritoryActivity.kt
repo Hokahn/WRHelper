@@ -1,5 +1,6 @@
 package com.hokahn.warroom
 
+import android.content.Context
 import android.os.Bundle
 import android.text.InputType
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
@@ -8,6 +9,7 @@ import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.ArrayAdapter
 import android.widget.AutoCompleteTextView
+import android.widget.Filter
 import android.widget.LinearLayout
 import android.widget.Toast
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -54,7 +56,7 @@ class TerritoryActivity : ScreenActivity() {
         field.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
         field.imeOptions = EditorInfo.IME_FLAG_NO_EXTRACT_UI
         field.minHeight = dp(48)
-        field.setAdapter(ArrayAdapter(this, android.R.layout.simple_dropdown_item_1line, all.map(::label)))
+        field.setAdapter(Matches(this, all.map(::label)))
         field.setOnItemClickListener { list, _, position, _ ->
             val picked = list.getItemAtPosition(position)
             val t = all.first { label(it) == picked }
@@ -136,4 +138,22 @@ class TerritoryActivity : ScreenActivity() {
             }
         }
     }
+}
+
+/** Finds the typed text anywhere in "code name". The filter of ArrayAdapter finds nothing once the text has a space. */
+private class Matches(context: Context, private val all: List<String>) : ArrayAdapter<String>(context, android.R.layout.simple_dropdown_item_1line, all.toMutableList()) {
+    private val contains = object : Filter() {
+        override fun performFiltering(typed: CharSequence?) = FilterResults().also { result ->
+            val found = all.filter { it.contains(typed?.toString()?.trim().orEmpty(), ignoreCase = true) }
+            result.values = found
+            result.count = found.size
+        }
+
+        override fun publishResults(typed: CharSequence?, results: FilterResults) {
+            clear()
+            @Suppress("UNCHECKED_CAST") addAll(results.values as List<String>)
+        }
+    }
+
+    override fun getFilter() = contains
 }
