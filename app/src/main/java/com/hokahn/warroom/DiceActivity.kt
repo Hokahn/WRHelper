@@ -136,7 +136,7 @@ class DiceActivity : ScreenActivity() {
                 else -> getString(R.string.bomber_of, r.thrown.size / 4 + 1, s.units)
             }
         }
-        if (tray.thrown.isNotEmpty()) content.text { getString(R.string.thrown, summary(tray.thrown)) }
+        if (tray.thrown.isNotEmpty()) content.text { if (tray.thrown.isEmpty()) "" else getString(R.string.thrown, summary(tray.thrown)) }
         content.card {
             val damage = r.damage()
             if (damage.none) text { getString(R.string.no_damage) }
@@ -161,7 +161,8 @@ class DiceActivity : ScreenActivity() {
         if (turn != null && b.stage == Battle.Stage.SURFACE && b.penalised == turn.side) status.text(14, color = R.color.wr_red) { getString(R.string.fewer_types) }
 
         val by = tray.by
-        if (tray.thrown.isNotEmpty() && by != null) content.text { getString(R.string.label_value, side(by), summary(tray.thrown)) }
+        // empty while the next dice are in the air, or the name of the side before would stand there alone
+        if (tray.thrown.isNotEmpty() && by != null) content.text { if (tray.thrown.isEmpty()) "" else getString(R.string.label_value, side(by), summary(tray.thrown)) }
         if (die != null) content.card {
             text(bold = true) {
                 if (b.defenderChooses) getString(R.string.escort_question, side(1 - turn!!.side)) else getString(R.string.hit_question, "${dieMark(die)}\u00A0${getString(die.label)}")
