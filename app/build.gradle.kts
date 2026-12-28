@@ -13,8 +13,8 @@ android {
         applicationId = "com.hokahn.wrhelper"
         minSdk = 24
         targetSdk = 36
-        versionCode = 8
-        versionName = "1.7"
+        versionCode = 9
+        versionName = "1.7.1"
     }
 
     buildTypes {
