@@ -60,6 +60,16 @@ class MainActivity : ScreenActivity() {
                     runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://ko-fi.com/hokahn"))) }
                 }
             }
+            content.text(14, color = R.color.wr_muted) { "Feedback" }.apply {
+                layoutParams.width = MATCH_PARENT
+                minHeight = dp(48)
+                gravity = Gravity.CENTER
+                paintFlags = paintFlags or Paint.UNDERLINE_TEXT_FLAG
+                setOnClickListener {
+                    // a phone without a mail app must not crash the app
+                    runCatching { startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:hokahn.dev+wrhelper@gmail.com"))) }
+                }
+            }
             content.text(14, color = R.color.wr_muted) { getString(R.string.privacy) }.apply {
                 layoutParams.width = MATCH_PARENT
                 minHeight = dp(48)
