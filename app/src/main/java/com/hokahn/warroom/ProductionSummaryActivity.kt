@@ -3,15 +3,9 @@ package com.hokahn.warroom
 import android.widget.LinearLayout
 
 class ProductionSummaryActivity : GameActivity(Phase.SUMMARY) {
-    override fun back() = go(Phase.PRODUCTION)
-
     override fun fill() {
         for (n in game.nations.keys) content.nationReport(this, game, n, orders = false)
-        footer.button(getString(R.string.start_round, game.round + 1), primary = true) {
-            game = game.nextRound()
-            GameData.activate(this, game)
-            go(Phase.ROUND_START)
-        }
+        footer.button(nextLabel, primary = true) { advance() }
     }
 }
 
@@ -23,18 +17,20 @@ fun LinearLayout.nationReport(screen: ScreenActivity, game: GameState, n: Nation
             icon(n.icon, 40)
             text(17, bold = true) { getString(n.label) }
         }
-        if (orders) {
+        if (orders && game.uses(Part.ORDERS)) {
             val given = s.orders.filter { !it.empty }
             text { getString(R.string.bid_line, s.bid) }
             for (o in given) text { o.rich + if (o.status == OrderStatus.CANCELLED) " [cancel]" else "" }
         }
         val p = Rules.production(s)
         val m = game.morale(n)
-        val bought = s.purchases.filterValues { it > 0 }.map { (u, count) -> "$count [${u.name.lowercase()}] ${screen.getString(u.label)}" } +
-            if (p.goods > 0) listOf("${p.goods} [goods] " + screen.getString(R.string.civilian_goods)) else emptyList()
-        text { if (bought.isEmpty()) getString(R.string.nothing_bought) else getString(R.string.bought) + "\n" + bought.joinToString("\n") }
-        if (s.trade != Trade.NONE) text { getString(R.string.trade_line, screen.tradeText(s.trade)) }
-        text { getString(R.string.left_line, p.left.rich) }
-        text(color = R.color.wr_muted) { getString(R.string.zone_line, getString(m.zone.label), m.stress, m.medals + p.goods) }
+        if (game.uses(Part.PRODUCTION)) {
+            val bought = s.purchases.filterValues { it > 0 }.map { (u, count) -> "$count [${u.name.lowercase()}] ${screen.getString(u.label)}" } +
+                if (p.goods > 0) listOf("${p.goods} [goods] " + screen.getString(R.string.civilian_goods)) else emptyList()
+            text { if (bought.isEmpty()) getString(R.string.nothing_bought) else getString(R.string.bought) + "\n" + bought.joinToString("\n") }
+            if (s.trade != Trade.NONE) text { getString(R.string.trade_line, screen.tradeText(s.trade)) }
+            text { getString(R.string.left_line, p.left.rich) }
+        }
+        if (game.uses(Part.MORALE)) text(color = R.color.wr_muted) { getString(R.string.zone_line, getString(m.zone.label), m.stress, m.medals + p.goods) }
     }
 }

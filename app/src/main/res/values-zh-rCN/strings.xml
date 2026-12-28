@@ -119,7 +119,6 @@
     <string name="medals_goods">勋章与物资</string>
     <string name="disrupted">补给中断，命令减少 3 条</string>
     <string name="start_planning">开始计划</string>
-    <string name="economy_summary">%1$s，压力 %2$d/%3$d，%4$d 条命令</string>
     <string name="no_oil_bid">无石油出价</string>
     <string name="bid">出价</string>
     <string name="bid_too_high">[warning] 出价</string>
@@ -333,4 +332,15 @@
     <plurals name="who_rolls">
         <item quantity="other">%1$s掷 %2$d 个骰子</item>
     </plurals>
+    <string name="parts_heading">应用协助的内容</string>
+    <string name="part_orders">计划与移动</string>
+    <string name="part_morale">损失与士气</string>
+    <string name="part_production">收入与购买单位</string>
+    <string name="cover">交接手机时遮挡画面</string>
+    <string name="cover_hint">如果两个阵营都由你自己操作，可以关闭。</string>
+    <string name="choose_part">请选择应用要协助的内容</string>
+    <string name="phase_start">回合开始</string>
+    <string name="start_hint">点击国家以查看士气。</string>
+    <string name="stress_of">压力 %1$d/%2$d</string>
+    <string name="order_count">%d 条命令</string>
 </resources>
