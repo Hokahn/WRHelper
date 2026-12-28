@@ -119,7 +119,6 @@
     <string name="medals_goods">Medaillen und Güter</string>
     <string name="disrupted">Nachschub gestört, 3 Befehle weniger</string>
     <string name="start_planning">Planung starten</string>
-    <string name="economy_summary">%1$s, Stress %2$d von %3$d, %4$d Befehle</string>
     <string name="no_oil_bid">Kein Ölgebot</string>
     <string name="bid">Gebot</string>
     <string name="bid_too_high">[warning] Gebot</string>
@@ -337,4 +336,15 @@
         <item quantity="other">%1$s, %2$d Würfel werfen</item>
     </plurals>
     <bool name="lowercase_die_words">false</bool>
+    <string name="parts_heading">Die App hilft bei</string>
+    <string name="part_orders">Befehle planen und Bewegung</string>
+    <string name="part_morale">Verluste und Moral</string>
+    <string name="part_production">Einkommen und Einheiten kaufen</string>
+    <string name="cover">Sichtschutz beim Weitergeben</string>
+    <string name="cover_hint">Schalte ihn aus, wenn du beide Seiten selber spielst.</string>
+    <string name="choose_part">Wähle, wobei die App helfen soll</string>
+    <string name="phase_start">Rundenbeginn</string>
+    <string name="start_hint">Tippe eine Nation an, um die Moral zu prüfen.</string>
+    <string name="stress_of">Stress %1$d von %2$d</string>
+    <string name="order_count">%d Befehle</string>
 </resources>

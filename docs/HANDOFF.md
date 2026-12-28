@@ -4,7 +4,7 @@ For an AI or developer who takes over. Read this file, then `CLAUDE.md` (rules) 
 
 ## Now
 
-- Latest release: 1.4 (`versionCode` 5), see the releases page. `main` is the released state. Nothing is half done.
+- Latest release: 1.5 (`versionCode` 6), see the releases page. `main` is the released state. Nothing is half done.
 - The app is a companion for the board game War Room (2nd edition): orders, territories, production, battles, raids, dice. Offline, no permissions, Kotlin with classic Views, `minSdk` 24, seven languages.
 
 ## The owner
@@ -21,7 +21,7 @@ All files are in `app/src/main/java/com/hokahn/warroom`.
 | File | Holds |
 | --- | --- |
 | `ScreenActivity.kt` | Frame of every screen (title bar with "<", content, footer), building blocks (cards, buttons, steppers, number fields), `[name]` icon marks in texts |
-| `GameActivity.kt` | Base of the phase screens: title, timer, menu, saving, the cover screen against the other side |
+| `GameActivity.kt` | Base of the phase screens: title, timer, menu, saving, the cover screen against the other side, the way to the next screen and back |
 | `MainActivity.kt`, `SetupActivity.kt` | List of games and language button, new game |
 | `RoundStartActivity.kt` | Economy phase |
 | `PlanningActivity.kt` | Movement orders with the own key pad |
@@ -32,7 +32,7 @@ All files are in `app/src/main/java/com/hokahn/warroom`.
 | `BattleActivity.kt`, `RaidPanel.kt` | Set up a battle or raid, chances, share and load |
 | `DiceActivity.kt`, `DiceView.kt`, `Dice.kt` | Dice table and its physics |
 | `Rules.kt`, `Battle.kt`, `Raid.kt` | Rules, combat and raids, covered by unit tests |
-| `GameData.kt` | Game state and saved games, one JSON file per game |
+| `GameData.kt` | Game state and saved games, one JSON file per game. `Part` (the jobs of a game) and `Phase` (the screens of a round) |
 
 Tests are in `app/src/test/java/com/hokahn/warroom`.
 
@@ -41,6 +41,7 @@ Tests are in `app/src/test/java/com/hokahn/warroom`.
 - **A text:** add it to all seven `app/src/main/res/values*/strings.xml`. `TranslationTest` fails on a missing key, icon mark or placeholder. See D-27 and D-28.
 - **An icon inside a text:** a vector drawable and a line in `ICONS` in `ScreenActivity.kt`, then write `[name]` in the text.
 - **A screen:** extend `ScreenActivity`, add it to `AndroidManifest.xml`, fill it inside `build { }`. "<" comes by itself and calls `back()`. Override `back()` if it must lead elsewhere (D-30).
+- **A screen of a round:** add it to `Phase` with its `parts` (`GameData.kt`) and to `PartsTest.kt` (D-32).
 - **A saved value:** read it with a default in `fromJson` (`GameData.kt`), games saved by older versions must still open.
 - **The launcher icon:** change and run `tools/logo.py` (D-31).
 
@@ -96,6 +97,8 @@ The repository has no automatic screen tests. Screens were checked on an emulato
 
 ## Open
 
+- The jobs of a running game cannot be changed (D-32).
+- A game without losses and morale and without income has no round start screen, so "Supply disrupted" cannot be set and all order slots show.
 - Narrow phones (360 dp): on the planning screen "British Commonwealth" and its translations take two lines, and the digit keys end up under the footer until you scroll. Since 1.1, not fixed.
 - Not tested: Android 7 to 12, the Android 7 launcher icon on a device, and no native speaker has read es, fr, it, zh and ja. All developer tests ran on an emulator.
 - Battle chances leave out garrisons, troop transports, carrier fighters lost with their carrier and Quick Battle (D-15).

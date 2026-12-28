@@ -17,7 +17,7 @@ Form: **Why** (reason), **Not chosen** (rejected options), **Where** (files), **
 - **D-06 Planning has its own key pad.** Why: the system keyboard covered the last orders and the finish button. Delete and Next share the digit rows so the pad fits the screen.
 - **D-07 Wrong regions cannot be typed.** Keys that no real command or region begins with are switched off. Only Pacific region 0 exists. Where: `Rules.startsNumber`, `Area.numbers`, `PlanningActivity.typed`. A command can still change after its region, so `orderHints` also checks.
 - **D-08 Hints warn, they do not block.** Why: the table decides. A command with two orders is shown at once above the key pad with both targets (only the first counts in the game).
-- **D-09 A cover screen ("Pass the phone to ...") only if both alliances are on the phone.** Why: orders of 1.0 leaked to the other side.
+- **D-09 A cover screen ("Pass the phone to ...") only if both alliances are on the phone.** Why: orders of 1.0 leaked to the other side. It can be switched off per game (D-33).
 - **D-10 The timer pauses while the game is not on the screen** (as in 1.0). Time-out never accepts an invalid purchase.
 - **D-11 Always the light theme.** Why: the dark variant of 1.0 was unreadable and nobody asked for it.
 
@@ -59,6 +59,11 @@ Form: **Why** (reason), **Not chosen** (rejected options), **Where** (files), **
 
 - **D-31 The launcher icon is an own drawing:** a ring of seven nation fields around a globe, with the badge colours and emblems of the app, on navy. Why: the logo of the game was the icon from 1.0 to 1.3, against D-01. The owner asked for an own logo modelled on the original. So it keeps the idea (a round emblem of the nations around the world) and takes no artwork and no lettering from it. The nations run clockwise from the top, Allies before Axis. Not chosen: the seven badges standing around the globe (the second draft, the owner can still ask for it). Where: `tools/logo.py` draws everything (the vector for Android 8 and newer, the webp files for Android 7, `app/src/main/ic_launcher-playstore.png` for a store page), so do not edit those files by hand. Keep the emblem within radius 33 of the 108 unit canvas, a launcher may cut off the rest. Check: run `python tools/logo.py`, `git diff` shows only what you meant to change.
 
+## Jobs and secrecy (1.5)
+
+- **D-32 A game takes over only the ticked jobs:** orders and movement, losses and morale, income and buying units. All are ticked by default. The owner asked for it, for players who want the app for one job only. Each `Phase` lists its `parts`, `GameState.after` and `before` replace fixed targets. Rules so that numbers cannot drift: without production no income is collected and the resources stay from round to round (an oil bid is not taken off). Without morale `GameState.morale` returns the typed zone, stress and medals, so captures change nothing. Without orders the oil bid is typed on the production screen. The zone button stays on the round start screen, because the red zone stops the income. The choice is fixed when the game starts, a change in the middle would leave skipped rounds wrong. Saved as `parts`, older saves use everything. Battle, dice and costs need no tick, they never ask for attention.
+- **D-33 The cover screen can be switched off** (changes D-09). The app is also for one player who plays several nations. Default on, offered only when both sides are on the phone. Saved as `cover`.
+
 ## Verified facts
 
 - Region numbers, without gaps: B1-30, R1-18, U1-10, C1-5, G1-16, T1-5, J1-28, N1-19, A-1..19, P-0..20, M-1..6, I-1..10. Sources: territory list, an independent code list and a photo of the world map agree.
@@ -70,4 +75,4 @@ Form: **Why** (reason), **Not chosen** (rejected options), **Where** (files), **
 
 Device details are in `docs/HANDOFF.md`.
 
-`gradlew testDebugUnitTest assembleRelease lintDebug`, then on a device: new game, two full rounds, planning with a doubled command, turn the phone, leave and reopen the app during planning, a capture in the territory list, battle with chances and with dice, a raid, share and load a battle, free dice, every "<" leads where D-30 says, then all screens once in German, the changed screens in every other language (Spanish and Italian have the longest words), and `adb logcat -d -b crash` must show no line of the app. Before a release also install it over the last released APK and check that the running game is unchanged. Shut the emulator down afterwards and look that no `qemu` process is left.
+`gradlew testDebugUnitTest assembleRelease lintDebug`, then on a device: new game, two full rounds, a game with only one job ticked into round 2, planning with a doubled command, turn the phone, leave and reopen the app during planning, a capture in the territory list, battle with chances and with dice, a raid, share and load a battle, free dice, every "<" leads where D-30 says, then all screens once in German, the changed screens in every other language (Spanish and Italian have the longest words), and `adb logcat -d -b crash` must show no line of the app. Before a release also install it over the last released APK and check that the running game is unchanged. Shut the emulator down afterwards and look that no `qemu` process is left.

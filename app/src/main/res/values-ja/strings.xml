@@ -119,7 +119,6 @@
     <string name="medals_goods">勲章と物資</string>
     <string name="disrupted">補給妨害、命令が3つ減る</string>
     <string name="start_planning">計画を始める</string>
-    <string name="economy_summary">%1$s、ストレス %2$d/%3$d、命令 %4$d</string>
     <string name="no_oil_bid">石油の入札なし</string>
     <string name="bid">入札</string>
     <string name="bid_too_high">[warning] 入札</string>
@@ -333,4 +332,15 @@
     <plurals name="who_rolls">
         <item quantity="other">%1$s、ダイスを%2$d個振る</item>
     </plurals>
+    <string name="parts_heading">アプリが手伝うこと</string>
+    <string name="part_orders">命令の計画と移動</string>
+    <string name="part_morale">損失と士気</string>
+    <string name="part_production">収入とユニットの購入</string>
+    <string name="cover">端末を相手陣営に渡すときは画面を隠す</string>
+    <string name="cover_hint">両陣営を自分で操作する場合はオフにします。</string>
+    <string name="choose_part">手伝う内容を選んでください</string>
+    <string name="phase_start">ラウンド開始</string>
+    <string name="start_hint">国をタップして士気を確認します。</string>
+    <string name="stress_of">ストレス %1$d/%2$d</string>
+    <string name="order_count">命令 %d</string>
 </resources>

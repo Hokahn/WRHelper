@@ -3,6 +3,7 @@ package com.hokahn.warroom
 import android.content.Intent
 import android.os.Bundle
 import android.text.InputFilter
+import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.EditText
@@ -14,6 +15,8 @@ class SetupActivity : ScreenActivity() {
     private var scenario = Scenario.GLOBAL
     private var minutes = 0
     private val nations = Scenario.GLOBAL.thresholds.keys.toMutableSet()
+    private val parts = Part.values().toMutableSet()
+    private var cover = true
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -22,6 +25,9 @@ class SetupActivity : ScreenActivity() {
             minutes = s.getInt("minutes")
             nations.clear()
             nations += s.getStringArray("nations")!!.map { Nation.valueOf(it) }
+            parts.clear()
+            parts += s.getStringArray("parts")!!.map { Part.valueOf(it) }
+            cover = s.getBoolean("cover")
         }
         tvTitle.text = getString(R.string.new_game)
         build {
@@ -54,18 +60,35 @@ class SetupActivity : ScreenActivity() {
                         icon(n.icon)
                         check(getString(n.label), { n in nations }) { if (it) nations += n else nations -= n }
                     }
-                    onChange { row.visibility = if (n in scenario.thresholds) android.view.View.VISIBLE else android.view.View.GONE }
+                    onChange { row.visibility = if (n in scenario.thresholds) View.VISIBLE else View.GONE }
                 }
             }
-            content.heading(getString(R.string.minutes_heading))
-            content.line { number(R.drawable.ic_timer, getString(R.string.minutes), 60, { minutes }) { minutes = it } }
+            content.heading(getString(R.string.parts_heading))
+            content.card {
+                for (p in Part.values()) check(getString(p.label), { p in parts }) { if (it) parts += p else parts -= p }
+                val secrecy = column {
+                    check(getString(R.string.cover), { cover }) { cover = it }
+                    text(14, color = R.color.wr_muted) { getString(R.string.cover_hint) }
+                }
+                // only two sides on one phone have something to hide
+                onChange { secrecy.visibility = if (timed() && nations.any { it.allied } && nations.any { !it.allied }) View.VISIBLE else View.GONE }
+            }
+            val timer = content.column {
+                heading(getString(R.string.minutes_heading))
+                line { number(R.drawable.ic_timer, getString(R.string.minutes), 60, { minutes }) { minutes = it } }
+            }
+            onChange { timer.visibility = if (timed()) View.VISIBLE else View.GONE }
             footer.button(getString(R.string.create_game), primary = true) { start() }
         }
     }
 
+    /** Planning and production are secret and run against the clock. */
+    private fun timed() = Part.ORDERS in parts || Part.PRODUCTION in parts
+
     private fun start() {
         if (nations.isEmpty()) return Toast.makeText(this, R.string.choose_nation, Toast.LENGTH_SHORT).show()
-        val game = GameState(GameData.newId(), name.text.toString().trim().ifEmpty { "War Room" }, scenario, minutes, nations.sorted())
+        if (parts.isEmpty()) return Toast.makeText(this, R.string.choose_part, Toast.LENGTH_SHORT).show()
+        val game = GameState(GameData.newId(), name.text.toString().trim().ifEmpty { "War Room" }, scenario, minutes, nations.sorted(), parts.toSet(), cover)
         GameData.activate(this, game)
         if (!GameData.save(this)) return Toast.makeText(this, R.string.save_failed, Toast.LENGTH_LONG).show()
         startActivity(Intent(this, game.phase.screen))
@@ -78,5 +101,7 @@ class SetupActivity : ScreenActivity() {
         outState.putString("scenario", scenario.name)
         outState.putInt("minutes", minutes)
         outState.putStringArray("nations", nations.map { it.name }.toTypedArray())
+        outState.putStringArray("parts", parts.map { it.name }.toTypedArray())
+        outState.putBoolean("cover", cover)
     }
 }

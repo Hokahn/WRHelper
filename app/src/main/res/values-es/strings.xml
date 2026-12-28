@@ -119,7 +119,6 @@
     <string name="medals_goods">Medallas y bienes</string>
     <string name="disrupted">Suministro cortado, 3 órdenes menos</string>
     <string name="start_planning">Empezar a planificar</string>
-    <string name="economy_summary">%1$s, estrés %2$d de %3$d, %4$d órdenes</string>
     <string name="no_oil_bid">Sin puja de petróleo</string>
     <string name="bid">Puja</string>
     <string name="bid_too_high">[warning] Puja</string>
@@ -339,4 +338,15 @@
         <item quantity="many">%1$s, tirar %2$d dados</item>
         <item quantity="other">%1$s, tirar %2$d dados</item>
     </plurals>
+    <string name="parts_heading">La app ayuda con</string>
+    <string name="part_orders">Órdenes y movimiento</string>
+    <string name="part_morale">Bajas y moral</string>
+    <string name="part_production">Ingresos y compra de unidades</string>
+    <string name="cover">Tapar la pantalla al pasar el teléfono al otro bando</string>
+    <string name="cover_hint">Desactívalo si juegas tú con los dos bandos.</string>
+    <string name="choose_part">Elige en qué te ayuda la app</string>
+    <string name="phase_start">Inicio de ronda</string>
+    <string name="start_hint">Toca una nación para revisar su moral.</string>
+    <string name="stress_of">estrés %1$d de %2$d</string>
+    <string name="order_count">%d órdenes</string>
 </resources>

@@ -27,7 +27,7 @@ abstract class GameActivity(private val phase: Phase, private val secret: Boolea
         }
         nation = savedInstanceState?.getString("nation")?.let { Nation.valueOf(it) } ?: game.nations.keys.first()
         shownSide = savedInstanceState?.getString("side")?.toBooleanStrictOrNull()
-        tvTitle.text = getString(phase.label)
+        tvTitle.text = getString(game.label(phase))
         tvSubtitle.text = getString(R.string.subtitle, game.name, game.round)
         btnMenu.visibility = View.VISIBLE
         btnMenu.setOnClickListener { menu() }
@@ -39,7 +39,7 @@ abstract class GameActivity(private val phase: Phase, private val secret: Boolea
 
     protected fun show() {
         currentFocus?.clearFocus()
-        if (secret && game.bothSides && shownSide != nation.allied) build(::cover) else build(::fill)
+        if (secret && game.coversScreen && shownSide != nation.allied) build(::cover) else build(::fill)
     }
 
     protected fun pick(n: Nation) {
@@ -65,6 +65,19 @@ abstract class GameActivity(private val phase: Phase, private val secret: Boolea
         save()
         startActivity(Intent(this, next.screen))
         finish()
+    }
+
+    override fun back() = game.before(phase)?.let { go(it) } ?: finish()
+
+    /** The button that ends a screen names what comes next. */
+    protected val nextLabel get() = game.after(phase)?.let { getString(game.label(it)) } ?: getString(R.string.start_round, game.round + 1)
+
+    /** To the next screen of the round, or into the next round after the last one. */
+    protected fun advance() {
+        game.after(phase)?.let { return go(it) }
+        game = game.nextRound()
+        GameData.activate(this, game)
+        go(game.phase)
     }
 
     protected fun save() {
@@ -121,7 +134,7 @@ abstract class GameActivity(private val phase: Phase, private val secret: Boolea
 
     override fun onStop() {
         super.onStop()
-        if (secret && !isChangingConfigurations && !isFinishing && ::game.isInitialized && game.bothSides) {
+        if (secret && !isChangingConfigurations && !isFinishing && ::game.isInitialized && game.coversScreen) {
             shownSide = null
             show()
         }
@@ -135,7 +148,11 @@ abstract class GameActivity(private val phase: Phase, private val secret: Boolea
     }
 
     private fun menu() {
-        val entries = listOf(R.string.territories, R.string.past_rounds, R.string.production_calculator, R.string.battle_and_chances, R.string.dice, R.string.exit_game)
+        // territories decide the income and what a capture does to the morale
+        val entries = listOfNotNull(
+            R.string.territories.takeIf { game.uses(Part.MORALE) || game.uses(Part.PRODUCTION) },
+            R.string.past_rounds, R.string.production_calculator, R.string.battle_and_chances, R.string.dice, R.string.exit_game
+        )
         choose(getString(R.string.menu), entries.map { getString(it) }) {
             when (entries[it]) {
                 R.string.territories -> startActivity(Intent(this, TerritoryActivity::class.java).putExtra("nation", nation.name))

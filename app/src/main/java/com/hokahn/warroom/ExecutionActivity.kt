@@ -18,10 +18,11 @@ class ExecutionActivity : GameActivity(Phase.MOVEMENT) {
             val hints = Rules.orderHints(n, s.orders)
             for (i in used) order(s, i, hints[i])
         }
-        footer.button(getString(R.string.phase_morale), primary = true) {
+        footer.button(nextLabel, primary = true) {
             val open = game.nations.values.sumOf { s -> s.orders.count { !it.empty && it.status == OrderStatus.OPEN } }
-            if (open == 0) go(Phase.MORALE)
-            else ask(getString(R.string.go_to_morale), getString(R.string.open_orders, open), getString(R.string.continue_on)) { go(Phase.MORALE) }
+            val title = if (game.after(Phase.MOVEMENT) == Phase.MORALE) getString(R.string.go_to_morale) else nextLabel
+            if (open == 0) advance()
+            else ask(title, getString(R.string.open_orders, open), getString(R.string.continue_on)) { advance() }
         }
     }
 
