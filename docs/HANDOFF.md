@@ -4,7 +4,7 @@ For an AI or developer who takes over. Read this file, then `CLAUDE.md` (rules) 
 
 ## Now
 
-- Latest release: 1.7.1 (`versionCode` 9), see the releases page. `main` is the released state. Nothing is half done.
+- Latest release: 1.8 (`versionCode` 10), see the releases page. `main` is the released state. Nothing is half done.
 - The app is called WR Helper (D-36), the repository is `Hokahn/WRHelper`. The applicationId is `com.hokahn.wrhelper`, the Kotlin package keeps the old name.
 - The app is not on Google Play yet. Until it is, spend no effort on older versions: no update tests, no compatibility with saved games, no notes about updating. Test a fresh install only.
 - The app is a companion for the board game War Room (2nd edition): orders, territories, production, battles, raids, dice. Offline, no permissions, Kotlin with classic Views, `minSdk` 24, seven languages.
@@ -26,7 +26,7 @@ All files are in `app/src/main/java/com/hokahn/warroom`.
 | `GameActivity.kt` | Base of the phase screens: title, timer, menu, saving, the cover screen against the other side, the way to the next screen and back |
 | `MainActivity.kt`, `SetupActivity.kt` | List of games and language button, new game |
 | `RoundStartActivity.kt` | Economy phase |
-| `PlanningActivity.kt` | Movement orders with the own key pad |
+| `PlanningActivity.kt`, `PlanningDoneActivity.kt` | Movement orders with the own key pad, the red screen after them |
 | `ExecutionActivity.kt`, `MoraleActivity.kt` | Movement phase, losses and morale |
 | `ProductionActivity.kt`, `ProductionPanel.kt`, `ProductionSummaryActivity.kt`, `HistoryActivity.kt` | Buying, summary, past rounds |
 | `CalculatorActivity.kt` | Costs without a game |
@@ -73,7 +73,7 @@ apksigner verify --print-certs WRHelper.apk
 
 ## Test on a device
 
-The repository has no automatic screen tests. Screens were checked on an emulator (API 36, 1080 x 2400), driven with `adb`. Start it with a time limit and shut it down afterwards.
+The repository has no automatic screen tests. Screens were checked on an emulator (API 36, 1080 x 2400), driven with `adb`. Start it with a time limit and shut it down afterwards. On the owner's Windows PC, set `ANDROID_AVD_HOME` and `ANDROID_SDK_ROOT` with backslashes, with forward slashes the emulator stops with "missing a kernel file".
 
 - Density 420 is 411 dp wide, like the owner's phone. Density 480 is 360 dp, the narrowest case to check.
 - `adb shell cmd locale set-app-locales com.hokahn.wrhelper --locales es` switches the language (Android 13 and newer).
@@ -91,7 +91,7 @@ The repository has no automatic screen tests. Screens were checked on an emulato
 | `01-round-start` | Economy phase of a new game |
 | `02-orders` | British orders 26 to B5, 5 to P-13, 11 to A-5, then command 26 again (the warning) |
 | `03-production` | British production |
-| `04-battle` | Axis 5 infantry and 2 strategic bombers, Allies 3 infantry, chances |
+| `04-battle` | Axis 5 attacking infantry and 2 strategic bombers, Allies 3 attacking infantry, chances |
 | `05-dice` | Ten dice after they lie still |
 | `06-territories` | Germany in round 2 |
 | `07-raid` | Bombing with 2 bombers, loss limit 2 oil, one infantry and one bomber in construction, chances |
@@ -99,6 +99,7 @@ The repository has no automatic screen tests. Screens were checked on an emulato
 ## Open
 
 - The jobs of a running game cannot be changed (D-32).
+- A language change while the red "Planning finished" screen is open leaves the movement screen below in the old language until it is opened again.
 - A game without losses and morale and without income has no round start screen, so "Supply disrupted" cannot be set and all order slots show.
 - Narrow phones (360 dp): on the planning screen "British Commonwealth" and its translations take two lines, and the digit keys end up under the footer until you scroll. Since 1.1, not fixed.
 - Not tested: Android 7 to 12, the Android 7 launcher icon on a device, and no native speaker has read es, fr, it, zh and ja. All developer tests ran on an emulator.
