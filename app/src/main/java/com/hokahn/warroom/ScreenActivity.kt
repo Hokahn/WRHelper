@@ -37,7 +37,7 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 /**
- * Frame of every screen: blue title bar, scrolling content, fixed footer, plus the building blocks for the content.
+ * Frame of every screen: title bar in the colour of the side that is on, scrolling content, fixed footer, plus the building blocks for the content.
  * Values on the screen are "live": [changed] refreshes all of them after an input, nothing is rebuilt, so focus and scroll position stay.
  */
 abstract class ScreenActivity : AppCompatActivity() {
@@ -48,6 +48,10 @@ abstract class ScreenActivity : AppCompatActivity() {
     protected lateinit var tvTimer: TextView
     protected lateinit var btnMenu: ImageButton
     private val live = mutableListOf<() -> Unit>()
+
+    /** Colour of title bar, buttons and frames: navy, or the colour of the side that is on. */
+    protected var accent = 0
+        private set
 
     /** The start screen has nothing to go back to. */
     protected open val hasBack = true
@@ -61,6 +65,7 @@ abstract class ScreenActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(SystemBarStyle.dark(Color.TRANSPARENT), SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT))
         setContentView(R.layout.activity_screen)
+        accent = getColor(R.color.wr_navy)
         content = findViewById(R.id.content)
         footer = findViewById(R.id.footer)
         tvTitle = findViewById(R.id.tvTitle)
@@ -78,6 +83,37 @@ abstract class ScreenActivity : AppCompatActivity() {
             WindowInsetsCompat.CONSUMED
         }
     }
+
+    fun sideColor(allied: Boolean) = getColor(if (allied) R.color.wr_allies else R.color.wr_axis)
+
+    /** Title bar, page and footer of the side that is on. Null is the neutral look. Call it before the content is built. */
+    protected fun sideLook(allied: Boolean?) {
+        val (bar, page, foot) = when (allied) {
+            true -> Triple(R.color.wr_allies, R.color.wr_allies_page, R.color.wr_allies_footer)
+            false -> Triple(R.color.wr_axis, R.color.wr_axis_page, R.color.wr_axis_footer)
+            null -> Triple(R.color.wr_navy, R.color.wr_parchment, R.color.wr_footer)
+        }
+        accent = getColor(bar)
+        findViewById<View>(R.id.header).setBackgroundColor(accent)
+        findViewById<View>(R.id.root).setBackgroundColor(getColor(page))
+        findViewById<View>(R.id.footer).setBackgroundColor(getColor(foot))
+    }
+
+    /** The flag of the nation the screen is about, beside the title. */
+    protected fun flagInTitle(n: Nation?) = findViewById<ImageView>(R.id.ivFlag).run {
+        visibility = if (n == null) View.GONE else View.VISIBLE
+        if (n != null) setImageResource(n.flag)
+    }
+
+    /** A flag to tell at a glance who is who. The name stands next to it, so a screen reader skips it. */
+    fun LinearLayout.flag(n: Nation, height: Int = 20) = ImageView(context).also {
+        it.setImageResource(n.flag)
+        it.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        addView(it, LinearLayout.LayoutParams(dp(height * 3 / 2), dp(height)).apply { marginStart = dp(3); marginEnd = dp(5) })
+    }
+
+    /** The flags of all nations of one side. */
+    fun LinearLayout.sideFlags(allied: Boolean, height: Int = 18) = Nation.values().filter { it.allied == allied }.forEach { flag(it, height) }
 
     /** Empties the screen and fills it again. */
     protected fun build(fill: () -> Unit) {
@@ -110,8 +146,8 @@ abstract class ScreenActivity : AppCompatActivity() {
         it.fill()
     }
 
-    fun LinearLayout.card(fill: LinearLayout.() -> Unit) = column(fill = fill).also {
-        it.background = box(getColor(R.color.wr_card), 12)
+    fun LinearLayout.card(border: Int = 0, fill: LinearLayout.() -> Unit) = column(fill = fill).also {
+        it.background = box(getColor(R.color.wr_card), 12, border)
         it.setPadding(dp(12), dp(8), dp(12), dp(8))
         (it.layoutParams as LinearLayout.LayoutParams).bottomMargin = dp(8)
     }
@@ -176,7 +212,7 @@ abstract class ScreenActivity : AppCompatActivity() {
             it.contentDescription = "$action $name"
             it.setPadding(0, 0, 0, 0)
             it.cornerRadius = dp(10)
-            it.backgroundTintList = ColorStateList.valueOf(getColor(R.color.wr_navy))
+            it.backgroundTintList = ColorStateList.valueOf(accent)
             it.setOnClickListener { set((get() + step).coerceIn(0, max)); changed() }
             addView(it, LinearLayout.LayoutParams(dp(48), dp(48)))
         }
@@ -244,12 +280,15 @@ abstract class ScreenActivity : AppCompatActivity() {
     /** One card per nation. Closed it shows a summary, a tap opens the details. Only one card is open at a time. */
     fun LinearLayout.nationCards(nations: List<Nation>, summary: (Nation) -> String, details: LinearLayout.(Nation) -> Unit) {
         val bodies = mutableListOf<View>()
-        for (n in nations) card {
+        for (n in nations) card(sideColor(n.allied)) {
             lateinit var body: LinearLayout
             val head = line {
                 icon(n.icon, 40)
                 column(1f) {
-                    text(17, bold = true) { getString(n.label) }
+                    line {
+                        text(17, bold = true) { getString(n.label) }.setPadding(0, 0, dp(6), 0)
+                        flag(n, 16)
+                    }
                     text(15, color = R.color.wr_muted) { summary(n) }
                 }
             }
@@ -282,7 +321,9 @@ abstract class ScreenActivity : AppCompatActivity() {
             addView(tab, LinearLayout.LayoutParams(0, dp(52), 1f))
             onChange {
                 tab.isSelected = n == chosen()
-                tab.background = box(if (tab.isSelected) getColor(R.color.wr_card) else Color.TRANSPARENT, 10, if (tab.isSelected) getColor(R.color.wr_navy) else 0)
+                // tinted by side, so allies and axis are told apart in the row
+                val rest = getColor(if (n.allied) R.color.wr_allies_footer else R.color.wr_axis_footer)
+                tab.background = box(if (tab.isSelected) getColor(R.color.wr_card) else rest, 10, if (tab.isSelected) sideColor(n.allied) else 0)
             }
         }
     }
@@ -337,7 +378,9 @@ private val ICONS: Map<String, Pair<Int, Int>> by lazy {
     ) + UnitType.values().associate { it.name.lowercase() to (it.icon to it.label) } +
         Area.values().associate { "area_" + it.name.lowercase() to (it.icon to it.label) } +
         CommandType.values().associate { "cmd_" + it.name.lowercase() to (it.icon to it.label) } +
-        Nation.values().associate { "nation_" + it.name.lowercase() to (it.icon to it.label) }
+        Nation.values().associate { "nation_" + it.name.lowercase() to (it.icon to it.label) } +
+        // no word of their own: the colour is written next to every die
+        DieColor.values().associate { "die_" + it.name.lowercase() to (it.icon to R.string.word_die) }
 }
 
 val Res.rich get() = "$oil [oil]  $iron [iron]  $osr [osr]"

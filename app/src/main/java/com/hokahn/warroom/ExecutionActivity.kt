@@ -7,7 +7,7 @@ class ExecutionActivity : GameActivity(Phase.MOVEMENT) {
     override fun fill() {
         content.nationCards(game.turnOrder, ::summary) { n ->
             val s = game.state(n)
-            line {
+            if (game.nations.size > 1) line {
                 text(15, 1f, R.color.wr_muted) { getString(R.string.turn_place) }
                 iconButton(R.drawable.ic_up, getString(R.string.move_up, getString(n.label))) { move(n, -1) }
                 iconButton(R.drawable.ic_down, getString(R.string.move_down, getString(n.label))) { move(n, 1) }
@@ -48,7 +48,10 @@ class ExecutionActivity : GameActivity(Phase.MOVEMENT) {
     private fun summary(n: Nation): String {
         val s = game.state(n)
         val orders = s.orders.filter { !it.empty }
-        return getString(R.string.turn_summary, game.turnOrder.indexOf(n) + 1, s.bid, orders.count { it.status != OrderStatus.OPEN }, orders.size)
+        val done = orders.count { it.status != OrderStatus.OPEN }
+        // The place in the turn order depends on every bid. A phone that lacks some nations does not know it.
+        return if (game.allNations) getString(R.string.turn_summary, game.turnOrder.indexOf(n) + 1, s.bid, done, orders.size)
+        else getString(R.string.bid_summary, s.bid, done, orders.size)
     }
 
     private fun move(n: Nation, step: Int) {

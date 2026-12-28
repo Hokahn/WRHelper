@@ -86,6 +86,9 @@
     <string name="name_hint">金曜の夜</string>
     <string name="scenario">シナリオ</string>
     <string name="nations_here">国</string>
+    <string name="whole_game">ゲーム全体</string>
+    <string name="my_nations">自分の国</string>
+    <string name="bid_summary">入札 %1$d [oil]、実行済み %2$d/%3$d</string>
     <string name="minutes_heading">制限時間（分）</string>
     <string name="minutes">分</string>
     <string name="off">オフ</string>

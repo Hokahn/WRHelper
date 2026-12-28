@@ -86,6 +86,9 @@
     <string name="name_hint">Freitagabend</string>
     <string name="scenario">Szenario</string>
     <string name="nations_here">Nationen</string>
+    <string name="whole_game">Ganzes Spiel</string>
+    <string name="my_nations">Meine Nationen</string>
+    <string name="bid_summary">Gebot %1$d [oil], Befehle erledigt: %2$d von %3$d</string>
     <string name="minutes_heading">Zeitlimit (Minuten)</string>
     <string name="minutes">Minuten</string>
     <string name="off">aus</string>

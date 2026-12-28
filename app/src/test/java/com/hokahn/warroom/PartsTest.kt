@@ -67,6 +67,17 @@ class PartsTest {
         assertFalse(GameState("id", "g", Scenario.GLOBAL, 0, listOf(Nation.ITALY, Nation.JAPAN)).coversScreen)
     }
 
+    @Test fun aPhoneWithSomeNationsDoesNotKnowTheWholeTurnOrder() {
+        fun of(vararg n: Nation) = GameState("id", "g", Scenario.GLOBAL, 0, n.toList())
+        val full = of(*Scenario.GLOBAL.thresholds.keys.toTypedArray())
+        assertTrue(full.allNations)
+        assertNull(full.onlySide)
+        assertFalse(of(Nation.ITALY, Nation.USA).allNations)
+        assertNull(of(Nation.ITALY, Nation.USA).onlySide)
+        assertEquals(false, of(Nation.ITALY, Nation.JAPAN).onlySide)
+        assertEquals(true, of(Nation.USA).onlySide)
+    }
+
     @Test fun choiceIsSavedAndOlderGamesUseEverything() {
         val json = game(Part.PRODUCTION, cover = false).nextRound().toJson().toString()
         val back = GameState.fromJson(JSONObject(json))
