@@ -114,7 +114,7 @@ class DiceActivity : ScreenActivity() {
         status.stepper(R.drawable.ic_dice, getString(R.string.dice), max = 10, get = { count }) {
             if (!view.waiting) { count = maxOf(1, it); prepare(); tray.thrown = emptyList(); view.invalidate() }
         }
-        content.text(18, bold = true) { if (tray.thrown.isEmpty()) getString(R.string.drag_hint) else summary(tray.thrown) }
+        content.text(18, bold = true) { if (tray.thrown.isEmpty()) "" else summary(tray.thrown) }
         footer.button(getString(R.string.roll), primary = true) { view.throwDice() }
     }
 

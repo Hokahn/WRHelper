@@ -2,7 +2,6 @@ package com.hokahn.warroom
 
 class MoraleActivity : GameActivity(Phase.MORALE) {
     override fun fill() {
-        content.text(15, color = R.color.wr_muted) { getString(R.string.morale_hint) }.setPadding(0, 0, 0, dp(8))
         content.nationCards(game.turnOrder, ::summary) { n ->
             val s = game.state(n)
             val threshold = game.threshold(n)
@@ -11,9 +10,9 @@ class MoraleActivity : GameActivity(Phase.MORALE) {
             text(bold = true) { game.morale(n).points.let { getString(R.string.points_stress, it, Rules.casualtyStress(it)) } }
             heading(getString(R.string.stress_medals))
             stepper(R.drawable.ic_stress, getString(R.string.other_stress), getString(R.string.other_stress_detail), get = { s.otherStress }) { s.otherStress = it }
-            stepper(R.drawable.ic_medal, getString(R.string.medals_won), getString(R.string.this_round), get = { s.medalsWon }) { s.medalsWon = it }
+            stepper(R.drawable.ic_medal, getString(R.string.medals_won), get = { s.medalsWon }) { s.medalsWon = it }
             // The limits follow the numbers above, so a medal cannot be spent twice.
-            stepper(R.drawable.ic_medal, getString(R.string.medals_against), getString(R.string.one_each), get = { game.morale(n).cancelled }) { s.medalsUsed = it }
+            stepper(R.drawable.ic_medal, getString(R.string.medals_against), get = { game.morale(n).cancelled }) { s.medalsUsed = it }
             check(getString(R.string.pay_back, threshold), { game.morale(n).movedBack }) { s.stepBack = it }
             check(getString(R.string.homeless), { s.homeless }) { s.homeless = it }
         }

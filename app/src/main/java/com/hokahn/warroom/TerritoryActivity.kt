@@ -38,8 +38,7 @@ class TerritoryActivity : ScreenActivity() {
     private fun show(): Unit = build {
         content.nationTabs(nations, { nation }) { nation = it; show() }
         content.text(18, bold = true) { getString(nation.label) }.setPadding(0, dp(8), 0, 0)
-        content.text { game.mapIncome(nation).rich }
-        content.text(14, color = R.color.wr_muted) { getString(R.string.territory_hint) }.setPadding(0, dp(4), 0, dp(8))
+        content.text { game.mapIncome(nation).rich }.setPadding(0, 0, 0, dp(8))
         val own = game.territories(nation)
         if (own.isEmpty()) content.card { text { getString(R.string.no_territories) } }
         for (t in own) content.card {
@@ -49,6 +48,7 @@ class TerritoryActivity : ScreenActivity() {
                     text(14, color = R.color.wr_muted) { "SV ${t.value}   " + income(t).rich }
                     if (t.code in game.embattled) text(14, color = R.color.wr_red) { "[warning] " + getString(R.string.embattled) }
                 }
+                icon(R.drawable.ic_down, 24).rotation = -90f // the row opens a menu
             }
             row.minimumHeight = dp(48)
             row.setOnClickListener { actions(t) }

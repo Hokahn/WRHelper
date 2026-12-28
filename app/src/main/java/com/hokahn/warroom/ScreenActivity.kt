@@ -190,7 +190,7 @@ abstract class ScreenActivity : AppCompatActivity() {
      * A number typed by the player. [get] refreshes the field only while it has no focus, so typing is never disturbed.
      * The field keeps no state of its own (saveEnabled false): the game data is the only source.
      */
-    fun LinearLayout.number(icon: Int, label: String, max: Int = 999, get: () -> Int, set: (Int) -> Unit) = line(weight = 1f) {
+    fun LinearLayout.number(icon: Int, label: String, max: Int = 999, empty: String = "0", get: () -> Int, set: (Int) -> Unit) = line(weight = 1f) {
         ImageView(context).also { it.setImageResource(icon); addView(it, LinearLayout.LayoutParams(dp(28), dp(28))) }
         val field = EditText(context)
         field.id = View.generateViewId()
@@ -198,7 +198,7 @@ abstract class ScreenActivity : AppCompatActivity() {
         field.inputType = InputType.TYPE_CLASS_NUMBER
         field.filters = arrayOf(InputFilter.LengthFilter(max.toString().length))
         field.imeOptions = android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI
-        field.hint = "0"
+        field.hint = empty
         field.contentDescription = label
         field.gravity = Gravity.CENTER
         field.setTextColor(getColor(R.color.wr_text))

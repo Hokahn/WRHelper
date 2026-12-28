@@ -1,6 +1,6 @@
-# War Room Companion App for Android (unofficial helper for War Room, 2nd Edition)
+# WR Helper
 
-This Android app replaces the paper planning pads of the board game War Room (2nd Edition). You plan movement orders on the phone, keep track of the territories and the income, calculate the build costs in Oil, Iron and OSR, run a phase timer, fight out battles and raids with their chances and with dice, and review past rounds. The app speaks English, German, Spanish, French, Italian, Chinese and Japanese. The app applies the special rules of each nation and scenario for you. It's a fan project, free, and works offline.
+WR Helper is an unofficial Android companion app for the board game War Room (2nd Edition). It replaces the paper planning pads. You plan movement orders on the phone, keep track of the territories and the income, calculate the build costs in Oil, Iron and OSR, run a phase timer, fight out battles and raids with their chances and with dice, and review past rounds. The app speaks English, German, Spanish, French, Italian, Chinese and Japanese. The app applies the special rules of each nation and scenario for you. It's a fan project, free, and works offline.
 
 <table>
   <tr>
@@ -60,13 +60,9 @@ The [3-minute demo video](https://youtu.be/uJH_s1w5L-E) shows version 1.0.
 
 ## Installation
 
-1. Download `WarRoomHelper.apk` from the [latest release](../../releases/latest).
+1. Download `WRHelper.apk` from the [latest release](../../releases/latest).
 2. Open the file on your Android device (Android 7.0 or newer).
 3. If Android asks, allow the installation of apps from unknown sources.
-
-**Coming from version 1.1 or later:** install the new file over the old app. Your games stay. A game that started in 1.1 keeps the income you typed. Tick "Income from the territory list" to use the list.
-
-**Coming from version 1.0:** uninstall it first. Version 1.1 and later use a new signing key, so Android cannot update 1.0. Games saved in 1.0 are lost when you uninstall it.
 
 ## Frequently asked questions
 
