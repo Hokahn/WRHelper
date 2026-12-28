@@ -37,8 +37,14 @@ abstract class GameActivity(private val phase: Phase, private val secret: Boolea
     /** Builds the content of the screen for [nation]. */
     protected abstract fun fill()
 
+    /** The nation the screen is about, null on screens that list them all. */
+    protected open val own: Nation? get() = null
+
     protected fun show() {
         currentFocus?.clearFocus()
+        val one = own ?: game.nations.keys.singleOrNull()
+        sideLook(one?.allied ?: game.onlySide)
+        flagInTitle(one)
         if (secret && game.coversScreen && shownSide != nation.allied) build(::cover) else build(::fill)
     }
 
@@ -52,7 +58,10 @@ abstract class GameActivity(private val phase: Phase, private val secret: Boolea
         content.nationTabs(game.nations.keys, { nation }, ::pick)
         content.card {
             setPadding(dp(16), dp(32), dp(16), dp(16))
-            icon(nation.icon, 96)
+            line {
+                icon(nation.icon, 96)
+                flag(nation, 64)
+            }
             text(20, bold = true) { getString(R.string.pass_phone, getString(nation.label)) }.setPadding(0, 0, 0, dp(16))
             line { button(getString(R.string.show_named, getString(nation.label)), primary = true) { shownSide = nation.allied; show() } }
         }

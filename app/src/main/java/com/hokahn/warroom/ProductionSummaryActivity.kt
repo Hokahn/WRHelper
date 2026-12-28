@@ -12,10 +12,11 @@ class ProductionSummaryActivity : GameActivity(Phase.SUMMARY) {
 /** The result of one nation in one round, for the summary and for the past rounds. */
 fun LinearLayout.nationReport(screen: ScreenActivity, game: GameState, n: Nation, orders: Boolean) = with(screen) {
     val s = game.state(n)
-    card {
+    card(sideColor(n.allied)) {
         line {
             icon(n.icon, 40)
-            text(17, bold = true) { getString(n.label) }
+            text(17, bold = true) { getString(n.label) }.setPadding(0, 0, dp(6), 0)
+            flag(n, 16)
         }
         if (orders && game.uses(Part.ORDERS)) {
             val given = s.orders.filter { !it.empty }

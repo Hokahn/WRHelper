@@ -6,13 +6,13 @@ import kotlin.math.min
 // Combat without Android code, checked by BattleTest. Sources and reasons: docs/DECISIONS.md
 
 /** The colours in the order in which hits are resolved. [faces] of the twelve sides show the colour. */
-enum class DieColor(val label: Int, val faces: Int, val argb: Int) {
-    YELLOW(R.string.die_yellow, 4, 0xFFF2B91D.toInt()),
-    BLUE(R.string.die_blue, 3, 0xFF2F62C4.toInt()),
-    GREEN(R.string.die_green, 2, 0xFF3C9A50.toInt()),
-    RED(R.string.die_red, 1, 0xFFC8322B.toInt()),
-    BLACK(R.string.die_black, 1, 0xFF2A2A2A.toInt()),
-    WHITE(R.string.die_white, 1, 0xFFF6F3EA.toInt());
+enum class DieColor(val label: Int, val icon: Int, val faces: Int, val argb: Int) {
+    YELLOW(R.string.die_yellow, R.drawable.ic_die_yellow, 4, 0xFFF2B91D.toInt()),
+    BLUE(R.string.die_blue, R.drawable.ic_die_blue, 3, 0xFF2F62C4.toInt()),
+    GREEN(R.string.die_green, R.drawable.ic_die_green, 2, 0xFF3C9A50.toInt()),
+    RED(R.string.die_red, R.drawable.ic_die_red, 1, 0xFFC8322B.toInt()),
+    BLACK(R.string.die_black, R.drawable.ic_die_black, 1, 0xFF2A2A2A.toInt()),
+    WHITE(R.string.die_white, R.drawable.ic_die_white, 1, 0xFFF6F3EA.toInt());
 
     companion object {
         /** One entry per side of the die. */

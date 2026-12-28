@@ -8,6 +8,15 @@
     <color name="wr_gold">#D3AC5C</color>
     <color name="wr_navy">#23304F</color>
     <color name="wr_felt">#4E6A52</color>
+    <!-- The side that is on: title bar, page, footer and dice felt. Red text stays for warnings. -->
+    <color name="wr_allies">#1D4E89</color>
+    <color name="wr_allies_page">#D9E2F0</color>
+    <color name="wr_allies_footer">#BACAE3</color>
+    <color name="wr_allies_felt">#33496B</color>
+    <color name="wr_axis">#5C1F25</color>
+    <color name="wr_axis_page">#EDD8D2</color>
+    <color name="wr_axis_footer">#DBBAB2</color>
+    <color name="wr_axis_felt">#66403D</color>
     <color name="wr_sky">#DCE6F7</color>
     <color name="wr_red">#A3201A</color>
     <color name="wr_text">#1A1A1A</color>

@@ -86,6 +86,9 @@
     <string name="name_hint">Venerdì sera</string>
     <string name="scenario">Scenario</string>
     <string name="nations_here">Nazioni</string>
+    <string name="whole_game">Partita intera</string>
+    <string name="my_nations">Le mie nazioni</string>
+    <string name="bid_summary">Offerta %1$d [oil], ordini eseguiti: %2$d di %3$d</string>
     <string name="minutes_heading">Limite di tempo (minuti)</string>
     <string name="minutes">Minuti</string>
     <string name="off">disattivato</string>

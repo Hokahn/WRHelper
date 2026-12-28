@@ -137,6 +137,10 @@ class GameState(
     fun maxOrders(n: Nation) = Rules.maxOrders(n, scenario, state(n).disrupted)
     val bothSides get() = nations.keys.any { it.allied } && nations.keys.any { !it.allied }
     val coversScreen get() = cover && bothSides
+    /** Every nation of the scenario is played on this phone, so it knows the whole turn order. */
+    val allNations get() = nations.keys.containsAll(scenario.thresholds.keys)
+    /** The side this phone plays, or null when it plays both. */
+    val onlySide get() = if (bothSides) null else nations.keys.first().allied
 
     fun uses(part: Part) = part in parts
 

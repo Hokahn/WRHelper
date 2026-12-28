@@ -11,6 +11,8 @@ class DiceActivity : ScreenActivity() {
         val table = DiceTable(7.0, 5.0, Random())
         var game: Any? = null // the battle or raid these dice belong to
         var thrown = emptyList<DieColor>()
+        /** The side that threw them in a battle. The table already wears the colour of the side that throws next. */
+        var by: Int? = null
         var waiting = false
     }
 
@@ -76,13 +78,17 @@ class DiceActivity : ScreenActivity() {
 
     private fun read() {
         tray.thrown = tray.table.dice.map { it.color }
+        tray.by = fight?.turn?.side
         fight?.roll(tray.thrown)
         bombing?.roll(tray.thrown)
         show()
     }
 
     private fun summary(colors: List<DieColor>) =
-        DieColor.values().map { c -> c to colors.count { it == c } }.filter { it.second > 0 }.joinToString(", ") { "${it.second} ${colorWord(it.first)}" }
+        DieColor.values().map { c -> c to colors.count { it == c } }.filter { it.second > 0 }.joinToString(", ") { "${dieMark(it.first)}\u00A0${it.second}\u00A0${colorWord(it.first)}" }
+
+    /** The little die with this colour on top. */
+    private fun dieMark(c: DieColor) = "[die_${c.name.lowercase()}]"
 
     /** "3 yellow" in the list, "3 Gelb" in German where nouns keep their capital. */
     private fun colorWord(c: DieColor) = getString(c.label).let { if (resources.getBoolean(R.bool.lowercase_die_words)) it.lowercase() else it }
@@ -92,8 +98,11 @@ class DiceActivity : ScreenActivity() {
     private fun show(): Unit = build {
         val b = fight
         val r = bombing
+        val turnSide = b?.turn?.side
+        sideLook(turnSide?.let { it == 1 })
+        val felt = getColor(when (turnSide) { 0 -> R.color.wr_axis_felt; 1 -> R.color.wr_allies_felt; else -> R.color.wr_felt })
         val status = content.column { }
-        view = DiceView(this@DiceActivity, tray.table, ::canThrow, thrown = {
+        view = DiceView(this@DiceActivity, tray.table, felt, ::canThrow, thrown = {
             tray.thrown = emptyList()
             status.removeAllViews()
             status.text(18, bold = true) { getString(R.string.rolling) }
@@ -148,12 +157,14 @@ class DiceActivity : ScreenActivity() {
             val who = if (die == null) resources.getQuantityString(R.plurals.who_rolls, turn.dice, side(turn.side), turn.dice) else getString(R.string.who_assigns, side(turn.side))
             getString(R.string.label_value, getString(if (b.stage == Battle.Stage.AIR) R.string.air_battle else R.string.surface_battle), who)
         } else status.text(18, bold = true) { getString(R.string.battle_over) }
+        if (turn != null) status.line(4) { sideFlags(turn.side == 1) }
         if (turn != null && b.stage == Battle.Stage.SURFACE && b.penalised == turn.side) status.text(14, color = R.color.wr_red) { getString(R.string.fewer_types) }
 
-        if (tray.thrown.isNotEmpty()) content.text { getString(R.string.thrown, summary(tray.thrown)) }
+        val by = tray.by
+        if (tray.thrown.isNotEmpty() && by != null) content.text { getString(R.string.label_value, side(by), summary(tray.thrown)) }
         if (die != null) content.card {
             text(bold = true) {
-                if (b.defenderChooses) getString(R.string.escort_question, side(1 - turn!!.side)) else getString(R.string.hit_question, getString(die.label))
+                if (b.defenderChooses) getString(R.string.escort_question, side(1 - turn!!.side)) else getString(R.string.hit_question, "${dieMark(die)}\u00A0${getString(die.label)}")
             }
             val best = b.suggestion()
             for (s in b.options) line {
