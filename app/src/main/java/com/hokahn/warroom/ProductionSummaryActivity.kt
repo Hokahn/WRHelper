@@ -23,7 +23,6 @@ fun LinearLayout.nationReport(screen: ScreenActivity, game: GameState, n: Nation
             for (o in given) text { o.rich + if (o.status == OrderStatus.CANCELLED) " [cancel]" else "" }
         }
         val p = Rules.production(s)
-        val m = game.morale(n)
         if (game.uses(Part.PRODUCTION)) {
             val bought = s.purchases.filterValues { it > 0 }.map { (u, count) -> "$count [${u.name.lowercase()}] ${screen.getString(u.label)}" } +
                 if (p.goods > 0) listOf("${p.goods} [goods] " + screen.getString(R.string.civilian_goods)) else emptyList()
@@ -32,6 +31,9 @@ fun LinearLayout.nationReport(screen: ScreenActivity, game: GameState, n: Nation
             if (s.trade != Trade.NONE) text { getString(R.string.trade_line, screen.tradeText(s.trade)) }
             text { getString(R.string.left_line, p.left.rich) }
         }
-        if (game.uses(Part.MORALE)) text(color = R.color.wr_muted) { getString(R.string.zone_line, getString(m.zone.label), m.stress, m.medals + p.goods) }
+        if (game.uses(Part.MORALE)) text(color = R.color.wr_muted) {
+            val m = game.morale(n)
+            getString(R.string.zone_line, getString(m.zone.label), m.stress, m.medals + p.goods)
+        }
     }
 }
