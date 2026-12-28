@@ -350,4 +350,5 @@
     <string name="support">Unterstütze mich auf Ko-fi</string>
     <string name="privacy">Datenschutz</string>
     <string name="unofficial">Inoffizielles Fanprojekt, ohne Verbindung zu Nightingale Games.</string>
+    <string name="privacy_text">Stand: 28. Dezember 2026\n\nVerantwortlich: Hokahn, privater Entwickler in der Schweiz. Voller Name und Kontakt-E-Mail stehen im Entwicklereintrag bei Google Play.\n\nDer Entwickler sammelt nichts. Die App hat kein Konto, keine Werbung, kein Tracking und keine Internet-Berechtigung.\n\nDeine Partien und Einstellungen liegen in der App. Ist die Android-Sicherung an, kann Android sie in deine eigene Sicherung aufnehmen. Beim Deinstallieren werden die Daten auf dem Handy gelöscht.\n\nDie App verlässt nur, was du selbst verschickst: eine Schlacht als Textzeile. Der Ko-fi-Knopf öffnet eine Seite im Browser mit eigenen Datenschutzregeln.</string>
 </resources>

@@ -352,4 +352,5 @@
     <string name="support">Apóyame en Ko-fi</string>
     <string name="privacy">Privacidad</string>
     <string name="unofficial">Proyecto no oficial de aficionado, sin relación con Nightingale Games.</string>
+    <string name="privacy_text">Last changed: 28 December 2026\n\nResponsible: Hokahn, a private developer in Switzerland. The full name and the contact e-mail address are shown in the developer entry on Google Play.\n\nThe developer collects nothing. The app has no account, no ads, no tracking and no internet permission.\n\nYour games and settings are stored in the app. If Android backup is on, Android may include them in your own backup. Uninstalling the app deletes the data on the phone.\n\nOnly what you send yourself leaves the app: you can share a battle as a line of text, and the Ko-fi button opens a page in your browser, which has its own privacy rules.</string>
 </resources>
