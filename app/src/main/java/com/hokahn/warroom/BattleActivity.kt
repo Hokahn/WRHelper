@@ -4,6 +4,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.view.Gravity
 import android.view.View
 import android.widget.ScrollView
 import kotlin.concurrent.thread
@@ -78,6 +79,7 @@ class BattleActivity : ScreenActivity() {
     }
 
     private fun show(): Unit = build {
+        sideLook(if (raidTab) null else shown == 1)
         stale.clear()
         val s = setup
         content.line {
@@ -101,6 +103,8 @@ class BattleActivity : ScreenActivity() {
                 onChange { tab.text = getString(R.string.side_units, side(i), units(i)) }
             }
         }
+        // who belongs to which side
+        content.line { for (i in 0..1) line(weight = 1f) { gravity = Gravity.CENTER; sideFlags(i == 1) } }.setPadding(0, dp(2), 0, dp(6))
         val mine = s.units[shown]
         content.card {
             for (st in Stance.values().filter { it.sea == s.sea }) stepper(

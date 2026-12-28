@@ -10,7 +10,7 @@ import android.view.VelocityTracker
 import android.view.View
 
 /** Looks at a [DiceTable] from above. Drag to shake the dice, let go to throw them. */
-class DiceView(context: Context, private val table: DiceTable, private val canThrow: () -> Boolean, private val thrown: () -> Unit, private val settled: () -> Unit) : View(context) {
+class DiceView(context: Context, private val table: DiceTable, private val felt: Int, private val canThrow: () -> Boolean, private val thrown: () -> Unit, private val settled: () -> Unit) : View(context) {
     private val scale = 23 * resources.displayMetrics.density // pixels per unit, a die is two units high
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val edge = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeJoin = Paint.Join.ROUND }
@@ -45,7 +45,7 @@ class DiceView(context: Context, private val table: DiceTable, private val canTh
     }
 
     override fun onDraw(canvas: Canvas) {
-        canvas.drawColor(context.getColor(R.color.wr_felt))
+        canvas.drawColor(felt)
         if (table.rolling && tracker == null) {
             val now = System.nanoTime()
             table.step(if (last == 0L) 1 / 60.0 else minOf((now - last) / 1e9, .05))

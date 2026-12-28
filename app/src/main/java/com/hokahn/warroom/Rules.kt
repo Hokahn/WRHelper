@@ -14,14 +14,14 @@ data class Res(val oil: Int = 0, val iron: Int = 0, val osr: Int = 0) {
     fun atLeastZero() = Res(maxOf(oil, 0), maxOf(iron, 0), maxOf(osr, 0))
 }
 
-enum class Nation(val label: Int, val icon: Int, val allied: Boolean) {
-    COMMONWEALTH(R.string.nation_commonwealth, R.drawable.ic_commonwealth, true),
-    SOVIET(R.string.nation_soviet, R.drawable.ic_soviet, true),
-    USA(R.string.nation_usa, R.drawable.ic_usa, true),
-    CHINA(R.string.nation_china, R.drawable.ic_china, true),
-    GERMANY(R.string.nation_germany, R.drawable.ic_germany, false),
-    ITALY(R.string.nation_italy, R.drawable.ic_italy, false),
-    JAPAN(R.string.nation_japan, R.drawable.ic_japan, false)
+enum class Nation(val label: Int, val icon: Int, val flag: Int, val allied: Boolean) {
+    COMMONWEALTH(R.string.nation_commonwealth, R.drawable.ic_commonwealth, R.drawable.flag_commonwealth, true),
+    SOVIET(R.string.nation_soviet, R.drawable.ic_soviet, R.drawable.flag_soviet, true),
+    USA(R.string.nation_usa, R.drawable.ic_usa, R.drawable.flag_usa, true),
+    CHINA(R.string.nation_china, R.drawable.ic_china, R.drawable.flag_china, true),
+    GERMANY(R.string.nation_germany, R.drawable.ic_germany, R.drawable.flag_germany, false),
+    ITALY(R.string.nation_italy, R.drawable.ic_italy, R.drawable.flag_italy, false),
+    JAPAN(R.string.nation_japan, R.drawable.ic_japan, R.drawable.flag_japan, false)
 }
 
 /** The nations of a scenario with their stress thresholds. */

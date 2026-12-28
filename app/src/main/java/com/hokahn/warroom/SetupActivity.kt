@@ -1,6 +1,7 @@
 package com.hokahn.warroom
 
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.os.Bundle
 import android.text.InputFilter
 import android.view.View
@@ -31,6 +32,7 @@ class SetupActivity : ScreenActivity() {
         }
         tvTitle.text = getString(R.string.new_game)
         build {
+            fun tint(on: Boolean) = ColorStateList.valueOf(getColor(if (on) R.color.wr_gold else R.color.wr_card))
             content.heading(getString(R.string.name))
             name = EditText(this).also {
                 it.setText(savedInstanceState?.getString("name").orEmpty())
@@ -54,10 +56,21 @@ class SetupActivity : ScreenActivity() {
             }
             onChange { pick.text = getString(scenario.label) }
             content.heading(getString(R.string.nations_here))
-            content.card {
-                for (n in Nation.values()) {
+            // one phone for the whole game, or each player with their own nations
+            content.line {
+                val whole = button(getString(R.string.whole_game)) { nations.clear(); nations += scenario.thresholds.keys; changed() }
+                val mine = button(getString(R.string.my_nations)) { nations.clear(); changed() }
+                onChange {
+                    val all = nations.containsAll(scenario.thresholds.keys)
+                    whole.backgroundTintList = tint(all)
+                    mine.backgroundTintList = tint(!all)
+                }
+            }
+            for (allied in listOf(true, false)) content.card(sideColor(allied)) {
+                text(14, color = if (allied) R.color.wr_allies else R.color.wr_axis, bold = true) { side(if (allied) 1 else 0) }
+                for (n in Nation.values().filter { it.allied == allied }) {
                     val row = line {
-                        icon(n.icon)
+                        flag(n, 24)
                         check(getString(n.label), { n in nations }) { if (it) nations += n else nations -= n }
                     }
                     onChange { row.visibility = if (n in scenario.thresholds) View.VISIBLE else View.GONE }

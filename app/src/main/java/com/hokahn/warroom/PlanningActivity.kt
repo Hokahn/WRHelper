@@ -19,6 +19,8 @@ class PlanningActivity : GameActivity(Phase.PLANNING, secret = true) {
     private var inRegion = false
     private var dialog: AlertDialog? = null
 
+    override val own get() = nation
+
     override fun fill() {
         slot = 0
         inRegion = false
@@ -76,7 +78,7 @@ class PlanningActivity : GameActivity(Phase.PLANNING, secret = true) {
             val value = if (region) o.region else o.command
             tv.text = rich(if (value.isEmpty()) "" else "${icon.orEmpty()} *$value*", 18)
             tv.contentDescription = getString(R.string.order_n, i + 1) + " ${tv.hint} $value"
-            tv.background = if (i == slot && region == inRegion) box(Color.WHITE, 6, getColor(R.color.wr_navy)) else null
+            tv.background = if (i == slot && region == inRegion) box(Color.WHITE, 6, accent) else null
         }
     }
 
@@ -99,7 +101,7 @@ class PlanningActivity : GameActivity(Phase.PLANNING, secret = true) {
             b.setTextColor(Color.WHITE)
             b.minWidth = 0
             b.minimumWidth = 0
-            b.background = box(getColor(R.color.wr_navy), 8)
+            b.background = box(accent, 8)
             b.setOnClickListener { press(); changed() }
             addView(b, LinearLayout.LayoutParams(0, dp(46), weight).apply { setMargins(dp(2), dp(2), dp(2), dp(2)) })
             onChange { b.isEnabled = enabled(); b.alpha = if (b.isEnabled) 1f else .35f }
