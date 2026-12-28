@@ -2,6 +2,7 @@
 <!-- English. The other languages are in values-de, -es, -fr, -it, -ja and -zh-rCN, lint reports a missing translation. -->
 <resources>
     <string name="app_name" translatable="false">WR Helper</string>
+    <string name="word_die" translatable="false">\u200B</string>
     <string name="app_subtitle">Unofficial helper for the board game War Room</string>
     <string name="menu">Menu</string>
     <string name="ok">OK</string>
@@ -87,6 +88,9 @@
     <string name="name_hint">Friday night</string>
     <string name="scenario">Scenario</string>
     <string name="nations_here">Nations</string>
+    <string name="whole_game">Whole game</string>
+    <string name="my_nations">My nations</string>
+    <string name="bid_summary">Bid %1$d [oil], orders resolved: %2$d of %3$d</string>
     <string name="minutes_heading">Time limit (minutes)</string>
     <string name="minutes">Minutes</string>
     <string name="off">off</string>

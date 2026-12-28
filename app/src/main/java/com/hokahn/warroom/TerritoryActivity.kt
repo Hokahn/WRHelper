@@ -69,6 +69,8 @@ class TerritoryActivity : ScreenActivity() {
     }
 
     private fun show(): Unit = build {
+        sideLook(nation.allied)
+        flagInTitle(nation)
         search()
         content.nationTabs(nations, { nation }) { nation = it; show() }
         content.text(18, bold = true) { getString(nation.label) }.setPadding(0, dp(8), 0, 0)

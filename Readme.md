@@ -2,6 +2,8 @@
 
 WR Helper is an unofficial Android companion app for the board game War Room (2nd Edition). It replaces the paper planning pads. You plan movement orders on the phone, keep track of the territories and the income, calculate the build costs in Oil, Iron and OSR, run a phase timer, fight out battles and raids with their chances and with dice, and review past rounds. The app speaks English, German, Spanish, French, Italian, Chinese and Japanese. The app applies the special rules of each nation and scenario for you. It's a fan project, free, and works offline.
 
+**One phone or many.** One phone can run the whole game and go around the table. Or every player uses their own phone and picks only their one or two nations.
+
 <table>
   <tr>
     <td><img src="docs/01-round-start.jpg" width="190" alt="War Room companion app: economy phase with all nations"></td>
@@ -33,6 +35,8 @@ The [3-minute demo video](https://youtu.be/uJH_s1w5L-E) shows version 1.0.
 
 | Function | Description |
 | --- | --- |
+| Two ways to play | A new game takes the whole game on one phone, or only your own nations. |
+| Who is who | Screens of the Allies are blue and screens of the Axis are red. Flags mark the nations. |
 | Pick the jobs | Tick what the app takes over in a game: orders and movement, losses and morale, or income and buying units. It shows only those screens. |
 | Cover screen | It hides orders from the other side when the phone changes hands. Switch it off if you play both sides yourself. |
 | Digital orders | You type orders on a key pad in the app. It accepts only regions that are on the map and warns you when a command has two orders. Two windows ask before planning ends. Then a red screen tells everyone that the orders are final. |
@@ -50,10 +54,10 @@ The [3-minute demo video](https://youtu.be/uJH_s1w5L-E) shows version 1.0.
 
 ## How a game works with the app
 
-1. Create a new game. Enter a name, choose the scenario, add the nations and tick what the app should help with. Set the timer per phase. The app leaves out the steps below that you did not tick.
+1. Create a new game. Enter a name, choose the scenario, take the whole game or your own nations and tick what the app should help with. Set the timer per phase. The app leaves out the steps below that you did not tick.
 2. Start a round. The income comes from the territory list. Check resources and morale if you want the app to track them.
 3. Plan the movement. Each nation types its orders and its oil bid. Confirm twice to finish. The orders are final then.
-4. Resolve the movement in turn order and mark each order.
+4. Resolve the movement in turn order and mark each order. The app shows the turn order only when all nations are on the phone.
 5. Enter the losses. The app works out stress and zone.
 6. Run the production. Enter repairs, trade if needed and add units with + and -.
 7. Start the next round. The history keeps all past rounds.

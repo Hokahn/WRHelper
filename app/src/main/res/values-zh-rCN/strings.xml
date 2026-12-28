@@ -86,6 +86,9 @@
     <string name="name_hint">周五晚上</string>
     <string name="scenario">剧本</string>
     <string name="nations_here">国家</string>
+    <string name="whole_game">整场游戏</string>
+    <string name="my_nations">我的国家</string>
+    <string name="bid_summary">出价 %1$d [oil]，已执行命令 %2$d/%3$d</string>
     <string name="minutes_heading">时间限制（分钟）</string>
     <string name="minutes">分钟</string>
     <string name="off">关闭</string>
