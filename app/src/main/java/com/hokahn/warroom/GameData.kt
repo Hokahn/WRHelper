@@ -41,6 +41,8 @@ class NationState {
     // this round only
     var collected = Res()
     var bid = 0
+    /** Resources paid after battles to repair damaged units, before the trade. */
+    var repairs = Res()
     val orders = MutableList(Rules.SLOTS) { Order() }
     val losses = mutableMapOf<UnitType, Int>()
     var otherStress = 0
@@ -54,10 +56,10 @@ class NationState {
     var goodsPaid = Res()
 
     /** What the nation should own before production. [adjust] holds the correction typed by the player. */
-    val calculated get() = stock + collected - Res(oil = bid)
+    val calculated get() = stock + collected - Res(oil = bid) - repairs
 
     fun toJson() = JSONObject().put("stock", res(stock)).put("income", res(income)).put("incomeFix", res(incomeFix)).put("zone", zone.name).put("stress", stress)
-        .put("medals", medals).put("disrupted", disrupted).put("collected", res(collected)).put("bid", bid)
+        .put("medals", medals).put("disrupted", disrupted).put("collected", res(collected)).put("bid", bid).put("repairs", res(repairs))
         .put("orders", JSONArray(orders.map { JSONArray(listOf(it.command, it.region, it.status.name)) }))
         .put("losses", counts(losses)).put("otherStress", otherStress).put("medalsWon", medalsWon).put("medalsUsed", medalsUsed)
         .put("stepBack", stepBack).put("homeless", homeless).put("adjust", res(adjust)).put("trade", trade.name)
@@ -83,6 +85,7 @@ class NationState {
             disrupted = j.optBoolean("disrupted")
             collected = j.res("collected")
             bid = j.optInt("bid")
+            repairs = j.res("repairs")
             j.optJSONArray("orders")?.let { a ->
                 for (i in 0 until a.length()) a.getJSONArray(i).let { orders[i] = Order(it.getString(0), it.getString(1), OrderStatus.valueOf(it.getString(2))) }
             }
@@ -99,6 +102,9 @@ class NationState {
         }
     }
 }
+
+/** One change on the territory screen: what the territory was before, so it can be taken back. */
+data class TerritoryChange(val code: String, val owner: Nation, val embattled: Res?, val captured: Boolean)
 
 class GameState(
     val id: String, val name: String, val scenario: Scenario, val timerMinutes: Int, nationList: Collection<Nation>,
@@ -121,6 +127,8 @@ class GameState(
     val owners = mutableMapOf<String, Nation>()
     /** Embattled territories with the income typed from the striped side of their card. */
     val embattled = mutableMapOf<String, Res>()
+    /** Changes of this round on the territory screen, newest last. */
+    val changes = mutableListOf<TerritoryChange>()
 
     init { enter(phase) } // a timed first screen needs its timer
 
@@ -173,6 +181,7 @@ class GameState(
     /** A capture in battle also brings stress to the loser and medals to the winner, if they are on this phone. */
     fun give(t: Territory, to: Nation, captured: Boolean) {
         val from = owner(t)
+        changes += TerritoryChange(t.code, from, embattled[t.code], captured)
         if (captured) {
             nations[from]?.let { it.otherStress += t.value }
             nations[to]?.let { it.medalsWon += medalsFor(t) }
@@ -182,6 +191,25 @@ class GameState(
     }
 
     fun medalsFor(t: Territory) = if (t.capital) 3 else 1
+
+    /** The income typed from the striped side of the card, or null when the fighting there is over. */
+    fun setEmbattled(t: Territory, income: Res?) {
+        if (embattled[t.code] == income) return
+        changes += TerritoryChange(t.code, owner(t), embattled[t.code], false)
+        if (income == null) embattled.remove(t.code) else embattled[t.code] = income
+    }
+
+    /** Takes back the newest change. Stress and medals of a capture come off again, so corrections typed since then stay. */
+    fun undo() {
+        val c = changes.removeLastOrNull() ?: return
+        val t = Territories.of(scenario).first { it.code == c.code }
+        if (c.captured) {
+            nations[c.owner]?.let { it.otherStress = maxOf(it.otherStress - t.value, 0) }
+            nations[owner(t)]?.let { it.medalsWon = maxOf(it.medalsWon - medalsFor(t), 0) }
+        }
+        if (c.owner == t.home) owners.remove(t.code) else owners[t.code] = c.owner
+        if (c.embattled == null) embattled.remove(t.code) else embattled[t.code] = c.embattled
+    }
 
     /** Red zone or worse: no new resources. The remembered income stays for later. */
     fun collectIncome() {
@@ -223,6 +251,7 @@ class GameState(
         .put("parts", JSONArray(parts.map { it.name })).put("cover", cover)
         .put("fromMap", fromMap).put("owners", JSONObject(owners.mapValues { it.value.name }))
         .put("embattled", JSONObject(embattled.mapValues { NationState.res(it.value) }))
+        .put("changes", JSONArray(changes.map { JSONArray(listOf(it.code, it.owner.name, it.embattled?.let { r -> NationState.res(r) } ?: JSONObject.NULL, it.captured)) }))
 
     companion object {
         fun fromJson(j: JSONObject): GameState {
@@ -241,6 +270,11 @@ class GameState(
                 fromMap = j.optBoolean("fromMap") // missing in version 1.1 saves
                 j.optJSONObject("owners")?.let { o -> o.keys().forEach { owners[it] = Nation.valueOf(o.getString(it)) } }
                 j.optJSONObject("embattled")?.let { o -> o.keys().forEach { embattled[it] = NationState.res(o.getJSONArray(it)) } }
+                j.optJSONArray("changes")?.let { a ->
+                    for (i in 0 until a.length()) a.getJSONArray(i).let { c ->
+                        changes += TerritoryChange(c.getString(0), Nation.valueOf(c.getString(1)), c.optJSONArray(2)?.let { NationState.res(it) }, c.getBoolean(3))
+                    }
+                }
                 j.optJSONArray("turnOrder")?.let { a -> turnOrder = List(a.length()) { Nation.valueOf(a.getString(it)) } }
                 j.optJSONArray("past")?.let { a -> for (i in 0 until a.length()) past += fromJson(a.getJSONObject(i)) }
             }

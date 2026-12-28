@@ -1,6 +1,13 @@
 package com.hokahn.warroom
 
 import android.os.Bundle
+import android.text.InputType
+import android.view.ViewGroup.LayoutParams.MATCH_PARENT
+import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
+import android.widget.ArrayAdapter
+import android.widget.AutoCompleteTextView
 import android.widget.LinearLayout
 import android.widget.Toast
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -35,7 +42,32 @@ class TerritoryActivity : ScreenActivity() {
         show()
     }
 
+    private fun label(t: Territory) = "${t.code} ${t.name}"
+
+    /** A few letters or the number find a territory of any nation and open its menu. */
+    private fun search() {
+        val all = Territories.of(game.scenario)
+        val field = AutoCompleteTextView(this)
+        field.hint = getString(R.string.search)
+        field.isSaveEnabled = false
+        field.threshold = 1
+        field.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+        field.imeOptions = EditorInfo.IME_FLAG_NO_EXTRACT_UI
+        field.minHeight = dp(48)
+        field.setAdapter(ArrayAdapter(this, android.R.layout.simple_dropdown_item_1line, all.map(::label)))
+        field.setOnItemClickListener { list, _, position, _ ->
+            val picked = list.getItemAtPosition(position)
+            val t = all.first { label(it) == picked }
+            getSystemService(InputMethodManager::class.java).hideSoftInputFromWindow(field.windowToken, 0)
+            nation = game.owner(t)
+            show()
+            actions(t)
+        }
+        content.addView(field, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+    }
+
     private fun show(): Unit = build {
+        search()
         content.nationTabs(nations, { nation }) { nation = it; show() }
         content.text(18, bold = true) { getString(nation.label) }.setPadding(0, dp(8), 0, 0)
         content.text { game.mapIncome(nation).rich }.setPadding(0, 0, 0, dp(8))
@@ -53,15 +85,23 @@ class TerritoryActivity : ScreenActivity() {
             row.minimumHeight = dp(48)
             row.setOnClickListener { actions(t) }
         }
+        game.changes.lastOrNull()?.let { change ->
+            val changed = Territories.of(game.scenario).first { it.code == change.code }
+            footer.button(getString(R.string.undo_change, label(changed))) {
+                game.undo()
+                nation = game.owner(changed)
+                save()
+            }
+        }
     }
 
     private fun actions(t: Territory) {
         val options = if (t.code in game.embattled) listOf(R.string.embattled, R.string.no_longer_embattled, R.string.new_owner)
         else listOf(R.string.mark_embattled, R.string.new_owner)
-        choose("${t.code} ${t.name}", options.map { getString(it) }) {
+        choose(label(t), options.map { getString(it) }) {
             when (options[it]) {
                 R.string.new_owner -> newOwner(t)
-                R.string.no_longer_embattled -> { game.embattled.remove(t.code); save() }
+                R.string.no_longer_embattled -> { game.setEmbattled(t, null); save() }
                 else -> askEmbattled(t)
             }
         }
@@ -74,8 +114,8 @@ class TerritoryActivity : ScreenActivity() {
         box.text(15, color = R.color.wr_muted) { getString(R.string.embattled_hint) }
         box.resources(R.string.produces_short, { typed }, { typed = it }, oil = game.owner(t) != Nation.CHINA)
         refresh() // fills the text and the fields of the dialog
-        MaterialAlertDialogBuilder(this).setTitle("${t.code} ${t.name}").setView(box)
-            .setPositiveButton(R.string.ok) { _, _ -> game.embattled[t.code] = typed; save() }
+        MaterialAlertDialogBuilder(this).setTitle(label(t)).setView(box)
+            .setPositiveButton(R.string.ok) { _, _ -> game.setEmbattled(t, typed); save() }
             .setNegativeButton(R.string.cancel, null).show()
     }
 
@@ -90,7 +130,7 @@ class TerritoryActivity : ScreenActivity() {
                 if (to in game.nations) getString(R.string.capture_medals, getString(to.label), game.medalsFor(t)) else null
             )
             val captured = getString(R.string.captured) + if (effects.isEmpty()) "" else "\n" + effects.joinToString("\n")
-            choose("${t.code} ${t.name}", listOf(captured, getString(R.string.correct_owner))) { k ->
+            choose(label(t), listOf(captured, getString(R.string.correct_owner))) { k ->
                 game.give(t, to, captured = k == 0)
                 save()
             }

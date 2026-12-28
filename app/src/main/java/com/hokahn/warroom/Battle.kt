@@ -244,6 +244,10 @@ class Odds(val onlyAxis: Double, val onlyAllies: Double, val both: Double, val n
 
 fun stressPoints(lost: Map<UnitType, Double>) = lost.entries.sumOf { it.key.points * it.value }
 
+/** Oil, iron and OSR it takes to build the lost units again. A convoy cannot be built. */
+fun lostCost(lost: Map<UnitType, Double>): List<Double> =
+    listOf(Res::oil, Res::iron, Res::osr).map { part -> lost.entries.sumOf { part(it.key.cost) * it.value } }
+
 /** Stress points the other side loses minus the own ones, on average. */
 fun Odds.trade(side: Int) = stressPoints(lost[1 - side]) - stressPoints(lost[side])
 

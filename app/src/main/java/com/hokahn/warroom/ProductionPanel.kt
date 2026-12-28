@@ -5,6 +5,11 @@ import android.widget.LinearLayout
 /** Resources, trade, units and civilian goods. Used by the production phase and by the calculator ([nation] is null there). */
 fun ScreenActivity.productionPanel(parent: LinearLayout, s: NationState, nation: Nation?, trade: Boolean) = parent.run {
     val oil = nation != Nation.CHINA
+    // Damaged units are repaired after the battle, so before any trade. The calculator has no battle.
+    if (nation != null) {
+        heading(getString(R.string.repairs_heading))
+        resources(R.string.repairs_heading, { s.repairs }, { s.repairs = it }, oil)
+    }
     heading(getString(R.string.before_trade))
     resources(R.string.available, { s.calculated + s.adjust }, { s.adjust = it - s.calculated }, oil)
     if (nation != null) text(14, color = R.color.wr_muted) {

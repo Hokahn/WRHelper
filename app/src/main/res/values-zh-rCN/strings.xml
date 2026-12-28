@@ -134,6 +134,9 @@
     <string name="order_note">[warning] %1$s，命令 %2$d：%3$s</string>
     <string name="no_orders_note">[warning] %s没有任何命令</string>
     <string name="orders_final">之后命令无法更改。</string>
+    <string name="bid_question">[warning] 石油出价了吗？</string>
+    <string name="really_finish">确定结束？</string>
+    <string name="planning_finished">计划完成</string>
     <string name="finish">完成</string>
     <string name="hint_command_missing">缺少部队</string>
     <string name="hint_unknown_command">无此部队</string>
@@ -169,6 +172,7 @@
     <string name="not_finished">生产尚未完成</string>
     <string name="time_up">时间到</string>
     <string name="before_trade">贸易前</string>
+    <string name="repairs_heading">修理</string>
     <string name="available">可用</string>
     <string name="stock_line">库存 %s</string>
     <string name="income_line">收入 %s</string>
@@ -200,6 +204,8 @@
     <string name="no_longer_embattled">解除争夺</string>
     <string name="captured">战斗中占领</string>
     <string name="correct_owner">仅更正所有者</string>
+    <string name="undo_change">撤销：%s</string>
+    <string name="search">搜索</string>
     <string name="new_owner">新所有者</string>
     <string name="capture_stress">%1$s：压力 +%2$d</string>
     <string name="capture_medals">%1$s：勋章 +%2$d</string>
