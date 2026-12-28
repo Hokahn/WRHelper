@@ -237,6 +237,8 @@ class BattleActivity : ScreenActivity() {
                 heading(getString(R.string.average_losses, side(i)))
                 if (o.lost[i].isEmpty()) text { getString(R.string.none) }
                 for ((unit, n) in o.lost[i]) text { "[${unit.name.lowercase()}] ${getString(unit.label)}: ${oneDecimal(n)}" }
+                val cost = lostCost(o.lost[i]).zip(listOf("oil", "iron", "osr")).filter { it.first >= .05 }
+                if (cost.isNotEmpty()) text { getString(R.string.label_value, getString(R.string.costs), cost.joinToString("  ") { (n, mark) -> "${oneDecimal(n)} [$mark]" }) }
                 text(color = R.color.wr_muted) { getString(R.string.points_repairs, oneDecimal(stressPoints(o.lost[i])), oneDecimal(o.repairs[i])) }
             }
             text(14, color = R.color.wr_muted) { getString(R.string.simulated) }.setPadding(0, dp(8), 0, 0)

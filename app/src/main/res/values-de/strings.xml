@@ -134,6 +134,9 @@
     <string name="order_note">[warning] %1$s, Befehl %2$d: %3$s</string>
     <string name="no_orders_note">[warning] %s hat keine Befehle</string>
     <string name="orders_final">Danach lassen sich die Befehle nicht mehr ändern.</string>
+    <string name="bid_question">[warning] Ölgebot abgegeben?</string>
+    <string name="really_finish">Wirklich abschliessen?</string>
+    <string name="planning_finished">Planung abgeschlossen</string>
     <string name="finish">Abschliessen</string>
     <string name="hint_command_missing">Verband fehlt</string>
     <string name="hint_unknown_command">Verband unbekannt</string>
@@ -169,6 +172,7 @@
     <string name="not_finished">Die Produktion ist noch nicht fertig</string>
     <string name="time_up">Die Zeit ist um</string>
     <string name="before_trade">Vor dem Handel</string>
+    <string name="repairs_heading">Reparaturen</string>
     <string name="available">Verfügbar</string>
     <string name="stock_line">Lager %s</string>
     <string name="income_line">Einkommen %s</string>
@@ -200,6 +204,8 @@
     <string name="no_longer_embattled">Nicht mehr umkämpft</string>
     <string name="captured">Im Kampf erobert</string>
     <string name="correct_owner">Nur den Besitzer korrigieren</string>
+    <string name="undo_change">Rückgängig: %s</string>
+    <string name="search">Suchen</string>
     <string name="new_owner">Neuer Besitzer</string>
     <string name="capture_stress">%1$s: +%2$d Stress</string>
     <string name="capture_medals">%1$s: Medaillen +%2$d</string>

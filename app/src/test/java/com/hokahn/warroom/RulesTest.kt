@@ -134,4 +134,13 @@ class RulesTest {
         assertEquals("red zone earns nothing", Res(), italy.collected)
         assertEquals(1, new.nextRound().past.first().round); assertEquals(3, new.nextRound().round)
     }
+
+    @Test fun repairsComeOutOfTheResourcesBeforeTheTrade() {
+        val s = NationState().apply { stock = Res(2, 3, 5); repairs = Res(0, 3, 0); trade = Trade.IRON_OIL }
+        assertEquals(Res(2, 0, 5), s.calculated)
+        assertEquals(R.string.problem_trade, Rules.production(s).problem) // the iron is gone, nothing to trade
+        s.repairs = Res(0, 4, 0)
+        assertEquals(R.string.problem_negative, Rules.production(s).problem)
+        assertEquals(Res(0, 4, 0), NationState.fromJson(s.toJson()).repairs)
+    }
 }

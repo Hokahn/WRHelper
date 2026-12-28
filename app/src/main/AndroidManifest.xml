@@ -49,6 +49,9 @@
             android:name=".PlanningActivity"
             android:exported="false" />
         <activity
+            android:name=".PlanningDoneActivity"
+            android:exported="false" />
+        <activity
             android:name=".MoraleActivity"
             android:exported="false" />
         <activity

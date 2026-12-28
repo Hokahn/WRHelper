@@ -27,6 +27,7 @@ fun LinearLayout.nationReport(screen: ScreenActivity, game: GameState, n: Nation
         if (game.uses(Part.PRODUCTION)) {
             val bought = s.purchases.filterValues { it > 0 }.map { (u, count) -> "$count [${u.name.lowercase()}] ${screen.getString(u.label)}" } +
                 if (p.goods > 0) listOf("${p.goods} [goods] " + screen.getString(R.string.civilian_goods)) else emptyList()
+            if (s.repairs.total > 0) text { getString(R.string.label_value, screen.getString(R.string.repairs_heading), s.repairs.parts) }
             text { if (bought.isEmpty()) getString(R.string.nothing_bought) else getString(R.string.bought) + "\n" + bought.joinToString("\n") }
             if (s.trade != Trade.NONE) text { getString(R.string.trade_line, screen.tradeText(s.trade)) }
             text { getString(R.string.left_line, p.left.rich) }
