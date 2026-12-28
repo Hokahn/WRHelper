@@ -1,6 +1,10 @@
 package com.hokahn.warroom
 
 import android.content.Intent
+import android.graphics.Paint
+import android.net.Uri
+import android.view.Gravity
+import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.widget.LinearLayout
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
@@ -36,6 +40,17 @@ class MainActivity : ScreenActivity() {
                             onResume()
                         }
                     }
+                }
+            }
+            // a plain link that unlocks nothing, else Google Play would require its own billing (D-34)
+            content.text(14, color = R.color.wr_muted) { getString(R.string.support) }.apply {
+                layoutParams.width = MATCH_PARENT
+                minHeight = dp(48)
+                gravity = Gravity.CENTER
+                paintFlags = paintFlags or Paint.UNDERLINE_TEXT_FLAG
+                setOnClickListener {
+                    // a phone without a browser must not crash the app
+                    runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://ko-fi.com/hokahn"))) }
                 }
             }
             footer.orientation = LinearLayout.VERTICAL

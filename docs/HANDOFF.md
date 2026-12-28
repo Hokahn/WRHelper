@@ -4,7 +4,7 @@ For an AI or developer who takes over. Read this file, then `CLAUDE.md` (rules) 
 
 ## Now
 
-- Latest release: 1.5 (`versionCode` 6), see the releases page. `main` is the released state. Nothing is half done.
+- Latest release: 1.6 (`versionCode` 7), see the releases page. `main` is the released state. Nothing is half done.
 - The app is a companion for the board game War Room (2nd edition): orders, territories, production, battles, raids, dice. Offline, no permissions, Kotlin with classic Views, `minSdk` 24, seven languages.
 
 ## The owner

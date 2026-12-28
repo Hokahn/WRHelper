@@ -64,6 +64,10 @@ Form: **Why** (reason), **Not chosen** (rejected options), **Where** (files), **
 - **D-32 A game takes over only the ticked jobs:** orders and movement, losses and morale, income and buying units. All are ticked by default. The owner asked for it, for players who want the app for one job only. Each `Phase` lists its `parts`, `GameState.after` and `before` replace fixed targets. Rules so that numbers cannot drift: without production no income is collected and the resources stay from round to round (an oil bid is not taken off). Without morale `GameState.morale` returns the typed zone, stress and medals, so captures change nothing. Without orders the oil bid is typed on the production screen. The zone button stays on the round start screen, because the red zone stops the income. The choice is fixed when the game starts, a change in the middle would leave skipped rounds wrong. Saved as `parts`, older saves use everything. Battle, dice and costs need no tick, they never ask for attention.
 - **D-33 The cover screen can be switched off** (changes D-09). The app is also for one player who plays several nations. Default on, offered only when both sides are on the phone. Saved as `cover`.
 
+## Support link (1.6)
+
+- **D-34 One Ko-fi link at the end of the start screen**, at the owner's request, and it must not be pushy: a muted text line, no button, popup or reminder. It gives nothing in return (no perk, badge or unlock), because Google Play allows a tip without its billing only then. Where: `MainActivity`.
+
 ## Verified facts
 
 - Region numbers, without gaps: B1-30, R1-18, U1-10, C1-5, G1-16, T1-5, J1-28, N1-19, A-1..19, P-0..20, M-1..6, I-1..10. Sources: territory list, an independent code list and a photo of the world map agree.

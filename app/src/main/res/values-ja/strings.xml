@@ -343,4 +343,5 @@
     <string name="start_hint">国をタップして士気を確認します。</string>
     <string name="stress_of">ストレス %1$d/%2$d</string>
     <string name="order_count">命令 %d</string>
+    <string name="support">Ko-fiで応援する</string>
 </resources>
