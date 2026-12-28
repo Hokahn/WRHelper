@@ -344,4 +344,6 @@
     <string name="stress_of">压力 %1$d/%2$d</string>
     <string name="order_count">%d 条命令</string>
     <string name="support">在 Ko-fi 上支持我</string>
+    <string name="privacy">隐私</string>
+    <string name="unofficial">非官方爱好者项目，与 Nightingale Games 无关。</string>
 </resources>

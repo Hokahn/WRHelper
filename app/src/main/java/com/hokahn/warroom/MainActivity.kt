@@ -59,6 +59,19 @@ class MainActivity : ScreenActivity() {
                     runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://ko-fi.com/hokahn"))) }
                 }
             }
+            content.text(14, color = R.color.wr_muted) { getString(R.string.privacy) }.apply {
+                layoutParams.width = MATCH_PARENT
+                minHeight = dp(48)
+                gravity = Gravity.CENTER
+                paintFlags = paintFlags or Paint.UNDERLINE_TEXT_FLAG
+                setOnClickListener {
+                    runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/Hokahn/WRHelper/blob/main/docs/play/privacy.md"))) }
+                }
+            }
+            content.text(12, color = R.color.wr_muted) { getString(R.string.unofficial) }.apply {
+                layoutParams.width = MATCH_PARENT
+                gravity = Gravity.CENTER
+            }
             footer.orientation = LinearLayout.VERTICAL
             footer.line {
                 button(getString(R.string.costs)) { startActivity(Intent(this@MainActivity, CalculatorActivity::class.java)) }

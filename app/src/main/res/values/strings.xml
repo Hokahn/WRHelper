@@ -350,4 +350,6 @@
     <string name="stress_of">stress %1$d of %2$d</string>
     <string name="order_count">%d orders</string>
     <string name="support">Support me on Ko-fi</string>
+    <string name="privacy">Privacy</string>
+    <string name="unofficial">Unofficial fan project, not affiliated with Nightingale Games.</string>
 </resources>

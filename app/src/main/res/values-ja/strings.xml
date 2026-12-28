@@ -344,4 +344,6 @@
     <string name="stress_of">ストレス %1$d/%2$d</string>
     <string name="order_count">命令 %d</string>
     <string name="support">Ko-fiで応援する</string>
+    <string name="privacy">プライバシー</string>
+    <string name="unofficial">非公式のファン作品です。Nightingale Games とは関係ありません。</string>
 </resources>
