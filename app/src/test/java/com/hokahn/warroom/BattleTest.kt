@@ -153,4 +153,8 @@ class BattleTest {
     }
 
     private fun abs(d: Double) = kotlin.math.abs(d)
+
+    @Test fun lossesCostWhatTheUnitsCost() {
+        assertEquals(listOf(1.0, 2.0, 4.0), lostCost(mapOf(UnitType.INF to 1.5, UnitType.ARM to 1.0, UnitType.CONVOY to 2.0)))
+    }
 }

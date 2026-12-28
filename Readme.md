@@ -35,15 +35,15 @@ The [3-minute demo video](https://youtu.be/uJH_s1w5L-E) shows version 1.0.
 | --- | --- |
 | Pick the jobs | Tick what the app takes over in a game: orders and movement, losses and morale, or income and buying units. It shows only those screens. |
 | Cover screen | It hides orders from the other side when the phone changes hands. Switch it off if you play both sides yourself. |
-| Digital orders | You type orders on a key pad in the app. It accepts only regions that are on the map and warns you when a command has two orders. |
+| Digital orders | You type orders on a key pad in the app. It accepts only regions that are on the map and warns you when a command has two orders. Two windows ask before planning ends. Then a red screen tells everyone that the orders are final. |
 | Scenarios | Global War, War in Europe, War in the Pacific, North Africa and Eastern Front. The app filters nations and unit limits for the scenario. |
 | Rules | The app applies the order limits, the morale zones, the turn order and the build limits of each nation. |
-| Territories | See who holds which territory. Capture one or mark it embattled, and the app works out income, stress and medals. |
-| Battle chances | Enter both forces. The app simulates 5000 battles and shows the chances and the average losses. It can also look for better stances for your side. |
+| Territories | See who holds which territory. Capture one or mark it embattled, and the app works out income, stress and medals. Search by name or number. Undo takes back a wrong change. |
+| Battle chances | Enter both forces. The app simulates 5000 battles and shows the chances, the average losses and what they cost. It can also look for better stances for your side. |
 | Raids | Chances and dice for strategic bombing raids and convoy raids. |
 | Share a battle | Send a battle to a friend as a line of text. They copy it and press Load. |
 | Dice table | Throw the 12-sided combat dice with your finger. Fight a whole battle batch by batch, or roll a few dice. |
-| Production calculator | The app calculates build costs in Oil, Iron and OSR, also without a game. It blocks illegal builds, for example units with oil costs for China. |
+| Production calculator | The app calculates build costs in Oil, Iron and OSR, also without a game. It blocks illegal builds, for example units with oil costs for China. In a game you also enter what you pay for repairs. |
 | Game management | A phase timer (0 to 60 minutes) and a history of past rounds. |
 | Languages | English, German, Spanish, French, Italian, Simplified Chinese and Japanese. The app follows your phone, or you pick with the Language button. Territory names stay in English. |
 | Standalone calculator | A separate tool for quick resource calculations. |
@@ -52,10 +52,10 @@ The [3-minute demo video](https://youtu.be/uJH_s1w5L-E) shows version 1.0.
 
 1. Create a new game. Enter a name, choose the scenario, add the nations and tick what the app should help with. Set the timer per phase. The app leaves out the steps below that you did not tick.
 2. Start a round. The income comes from the territory list. Check resources and morale if you want the app to track them.
-3. Plan the movement. Each nation types its orders and its oil bid.
+3. Plan the movement. Each nation types its orders and its oil bid. Confirm twice to finish. The orders are final then.
 4. Resolve the movement in turn order and mark each order.
 5. Enter the losses. The app works out stress and zone.
-6. Run the production. Trade if needed and add units with + and -.
+6. Run the production. Enter repairs, trade if needed and add units with + and -.
 7. Start the next round. The history keeps all past rounds.
 
 ## Installation

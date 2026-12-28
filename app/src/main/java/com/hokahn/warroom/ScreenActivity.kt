@@ -26,6 +26,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -286,9 +287,8 @@ abstract class ScreenActivity : AppCompatActivity() {
         }
     }
 
-    fun ask(title: String, message: String, yes: String, action: () -> Unit) {
+    fun ask(title: String, message: String, yes: String, action: () -> Unit): AlertDialog =
         MaterialAlertDialogBuilder(this).setTitle(title).setMessage(rich(message, 16)).setPositiveButton(yes) { _, _ -> action() }.setNegativeButton(R.string.cancel, null).show()
-    }
 
     fun choose(title: String, options: List<String>, action: (Int) -> Unit) {
         MaterialAlertDialogBuilder(this).setTitle(title).setItems(options.map { rich(it, 18) }.toTypedArray()) { _, i -> action(i) }.show()

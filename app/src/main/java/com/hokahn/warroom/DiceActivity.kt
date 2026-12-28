@@ -178,6 +178,8 @@ class DiceActivity : ScreenActivity() {
                     (if (f.lost(s) > 0) ", " + getString(R.string.lost_count, f.lost(s)) else "")
             }
             if (f.escaped > 0) text { getString(R.string.subs_escaped, f.escaped) }
+            val cost = Stance.values().fold(Res()) { sum, s -> sum + s.unit.cost * f.lost(s) }
+            if (turn == null && cost.total > 0) text { getString(R.string.label_value, getString(R.string.costs), cost.parts) }
             if (turn == null && b.repairs(i) > 0) text(color = R.color.wr_muted) { getString(R.string.repairs, b.repairs(i)) }
         }
         if (turn == null) for (i in 0..1) {

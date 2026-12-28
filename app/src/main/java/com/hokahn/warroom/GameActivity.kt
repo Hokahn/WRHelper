@@ -89,6 +89,7 @@ abstract class GameActivity(private val phase: Phase, private val secret: Boolea
     override fun onResume() {
         super.onResume()
         if (!::game.isInitialized) return
+        refresh() // the territory screen may have changed stress, medals or income
         val running = phase.timed && game.timerMinutes > 0
         tvTimer.visibility = if (running) View.VISIBLE else View.GONE
         if (!running) return
