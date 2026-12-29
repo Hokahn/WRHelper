@@ -59,7 +59,7 @@ Lint must show no error. D-25 explains some of the warnings.
 
 1. Branch from `main`. Raise `versionCode` and `versionName` in `app/build.gradle.kts`.
 2. Run the command above. Commit before the build you release, the APK records the commit.
-3. Sign with the owner's key. It is outside the repository in `Documents/WarRoom-Schluessel`, alias `warroom`. Never print or commit the password.
+3. Sign with the owner's key. It is outside the repository in `Documents/Apps/Schluessel/WarRoom-Schluessel`, alias `warroom`. Never print or commit the password.
 
 ```
 zipalign -f -p 4 app/build/outputs/apk/release/app-release-unsigned.apk aligned.apk

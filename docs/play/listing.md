@@ -51,6 +51,6 @@ Wer Rechte am Spiel hält und etwas geändert oder entfernt haben will, schreibt
 - Data safety: no data collected or shared.
 - App access: everything works without sign-in.
 - Target audience: 13 and over.
-- Signing: choose your own key in "App signing" (export with Google's PEPK tool from `Documents/WarRoom-Schluessel`, alias `warroom`), so the Play version and the GitHub APK can replace each other.
+- Signing: choose your own key in "App signing" (export with Google's PEPK tool from `Documents/Apps/Schluessel/WarRoom-Schluessel`, alias `warroom`), so the Play version and the GitHub APK can replace each other.
 
 A new personal account needs a closed test with 12 testers for 14 days before production.
